@@ -12,12 +12,25 @@ export default function POFCalculator({ onCalculate, exchangeRate, isLoading }) 
         client_email: '',
         client_phone: '',
         visa_type: '',
+        study_location: '',
+        course_duration_months: '',
         tuition_fee_gbp: '',
         deposit_paid_gbp: '',
         maintenance_fee_gbp: ''
     });
 
     const [calculation, setCalculation] = useState(null);
+
+    // Auto-calculate maintenance fee based on location and duration
+    useEffect(() => {
+        if (formData.study_location && formData.course_duration_months) {
+            const monthlyRate = formData.study_location === 'london' ? 1334 : 1023;
+            const durationMonths = parseFloat(formData.course_duration_months);
+            const maxMonths = durationMonths > 9 ? 9 : durationMonths; // UK visa max is 9 months
+            const maintenanceFee = monthlyRate * maxMonths;
+            setFormData(prev => ({ ...prev, maintenance_fee_gbp: maintenanceFee.toString() }));
+        }
+    }, [formData.study_location, formData.course_duration_months]);
 
     useEffect(() => {
         if (formData.tuition_fee_gbp && formData.deposit_paid_gbp && formData.maintenance_fee_gbp && exchangeRate) {
@@ -129,6 +142,46 @@ export default function POFCalculator({ onCalculate, exchangeRate, isLoading }) 
                                 </Select>
                             </div>
                         </div>
+                        
+                        {formData.visa_type === 'student' && (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t">
+                                <div className="space-y-2">
+                                    <Label htmlFor="study_location">Study Location *</Label>
+                                    <Select
+                                        value={formData.study_location}
+                                        onValueChange={(value) => setFormData({ ...formData, study_location: value })}
+                                        required
+                                    >
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Select location" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="london">London (Inner London Borough)</SelectItem>
+                                            <SelectItem value="outside_london">Outside London</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    <p className="text-xs text-slate-600">
+                                        This affects your maintenance fund calculation
+                                    </p>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="course_duration_months">Course Duration (Months) *</Label>
+                                    <Input
+                                        id="course_duration_months"
+                                        type="number"
+                                        min="1"
+                                        max="12"
+                                        value={formData.course_duration_months}
+                                        onChange={(e) => setFormData({ ...formData, course_duration_months: e.target.value })}
+                                        placeholder="e.g., 12"
+                                        required
+                                    />
+                                    <p className="text-xs text-slate-600">
+                                        Max 9 months counted for maintenance
+                                    </p>
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     {/* Financial Information */}
@@ -162,7 +215,14 @@ export default function POFCalculator({ onCalculate, exchangeRate, isLoading }) 
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="maintenance_fee_gbp">Maintenance Fee *</Label>
+                                <Label htmlFor="maintenance_fee_gbp">
+                                    Maintenance Fee *
+                                    {formData.study_location && (
+                                        <span className="text-xs font-normal text-green-600 ml-2">
+                                            (Auto-calculated)
+                                        </span>
+                                    )}
+                                </Label>
                                 <Input
                                     id="maintenance_fee_gbp"
                                     type="number"
@@ -171,7 +231,13 @@ export default function POFCalculator({ onCalculate, exchangeRate, isLoading }) 
                                     onChange={(e) => setFormData({ ...formData, maintenance_fee_gbp: e.target.value })}
                                     placeholder="0.00"
                                     required
+                                    disabled={formData.visa_type === 'student' && !formData.study_location}
                                 />
+                                {formData.visa_type === 'student' && formData.study_location && (
+                                    <p className="text-xs text-slate-600">
+                                        {formData.study_location === 'london' ? '£1,334/month' : '£1,023/month'} × {Math.min(parseFloat(formData.course_duration_months) || 0, 9)} months
+                                    </p>
+                                )}
                             </div>
                         </div>
                     </div>

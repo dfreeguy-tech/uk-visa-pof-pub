@@ -155,6 +155,14 @@ export default function RequestDetails() {
                                         GBP Amounts
                                     </h4>
                                     <div className="space-y-3">
+                                        {request.visa_type === 'student' && request.study_location && (
+                                            <div className="flex justify-between py-2 border-b bg-blue-50 px-3 rounded">
+                                                <span className="text-slate-600">Study Location</span>
+                                                <span className="font-semibold capitalize">
+                                                    {request.study_location === 'london' ? 'London' : 'Outside London'}
+                                                </span>
+                                            </div>
+                                        )}
                                         <div className="flex justify-between py-2 border-b">
                                             <span className="text-slate-600">Total Tuition</span>
                                             <span className="font-semibold">£{request.tuition_fee_gbp?.toFixed(2)}</span>
