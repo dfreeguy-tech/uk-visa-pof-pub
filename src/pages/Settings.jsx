@@ -30,7 +30,7 @@ export default function Settings() {
             if (balance) {
                 setAccountBalance(balance.setting_value);
             } else {
-                setAccountBalance('Sterling Bank');
+                setAccountBalance('Parallex Bank');
             }
             
             return settings;
@@ -159,7 +159,7 @@ export default function Settings() {
                                         id="account_balance"
                                         value={accountBalance}
                                         onChange={(e) => setAccountBalance(e.target.value)}
-                                        placeholder="e.g., Sterling Bank"
+                                        placeholder="e.g., Parallex Bank"
                                         className="mt-2"
                                     />
                                     <p className="text-sm text-slate-600 mt-2">

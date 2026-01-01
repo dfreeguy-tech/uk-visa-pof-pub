@@ -238,7 +238,7 @@ export default function RequestDetails() {
                                         </div>
                                         <div className="flex justify-between py-2">
                                             <span className="text-slate-600 font-medium">Bank:</span>
-                                            <span className="font-semibold text-slate-800">{accountBalance || 'Sterling Bank'}</span>
+                                            <span className="font-semibold text-slate-800">{accountBalance || 'Parallex Bank'}</span>
                                         </div>
                                     </div>
                                     <p className="text-sm text-slate-600 mt-4">
