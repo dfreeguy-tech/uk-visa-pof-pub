@@ -24,14 +24,12 @@ export default function Layout({ children, currentPageName }) {
             <nav className="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex justify-between items-center h-16">
-                        <Link to={createPageUrl('Home')} className="flex items-center gap-2">
-                            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center">
-                                <Shield className="w-6 h-6 text-white" />
-                            </div>
-                            <div>
-                                <h1 className="text-xl font-bold text-slate-800">POF Services</h1>
-                                <p className="text-xs text-slate-500">UK Visa Specialists</p>
-                            </div>
+                        <Link to={createPageUrl('Home')} className="flex items-center gap-3">
+                            <img 
+                                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/69567f14bfe524d24795c459/14e6b830a_EasyRouteTravelsLogo-Copy.jpg"
+                                alt="Easy Route Travels"
+                                className="h-12 w-auto"
+                            />
                         </Link>
 
                         <div className="flex items-center gap-1">
@@ -96,9 +94,12 @@ export default function Layout({ children, currentPageName }) {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                     <div className="grid md:grid-cols-3 gap-8">
                         <div>
-                            <div className="flex items-center gap-2 mb-4">
-                                <Shield className="w-8 h-8 text-blue-400" />
-                                <span className="text-xl font-bold">POF Services</span>
+                            <div className="mb-4">
+                                <img 
+                                    src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/69567f14bfe524d24795c459/14e6b830a_EasyRouteTravelsLogo-Copy.jpg"
+                                    alt="Easy Route Travels"
+                                    className="h-16 w-auto brightness-0 invert"
+                                />
                             </div>
                             <p className="text-slate-400">
                                 Professional proof of funds service for UK visa applicants. 
@@ -117,14 +118,14 @@ export default function Layout({ children, currentPageName }) {
                         <div>
                             <h3 className="font-semibold mb-4">Contact</h3>
                             <ul className="space-y-2 text-slate-400">
-                                <li>Email: info@pofservices.com</li>
+                                <li>Email: info@easyroutetravels.com</li>
                                 <li>Phone: +234 XXX XXX XXXX</li>
                                 <li>Hours: Mon-Fri, 9AM-6PM</li>
                             </ul>
                         </div>
                     </div>
                     <div className="border-t border-slate-800 mt-8 pt-8 text-center text-slate-400">
-                        <p>&copy; {new Date().getFullYear()} POF Services. All rights reserved.</p>
+                        <p>&copy; {new Date().getFullYear()} Easy Route Travels. All rights reserved.</p>
                     </div>
                 </div>
             </footer>

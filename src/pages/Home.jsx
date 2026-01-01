@@ -62,7 +62,7 @@ export default function Home() {
                         </div>
                         <h1 className="text-4xl lg:text-6xl font-bold mb-6 leading-tight">
                             UK Visa Proof of Funds
-                            <span className="block text-blue-300 mt-2">Made Simple & Secure</span>
+                            <span className="block text-blue-300 mt-2">By Easy Route Travels</span>
                         </h1>
                         <p className="text-xl text-blue-100 mb-8 leading-relaxed">
                             Professional proof of funds service for UK student and work visa applications

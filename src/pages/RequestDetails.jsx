@@ -227,8 +227,19 @@ export default function RequestDetails() {
                             <CardContent className="space-y-6">
                                 <div className="bg-white rounded-lg p-6 border-2 border-blue-200">
                                     <h4 className="font-semibold text-slate-800 mb-4">Company Account Details</h4>
-                                    <div className="bg-slate-50 p-4 rounded-lg font-mono text-sm">
-                                        {accountBalance}
+                                    <div className="bg-slate-50 p-4 rounded-lg space-y-2">
+                                        <div className="flex justify-between py-2 border-b">
+                                            <span className="text-slate-600 font-medium">Account Number:</span>
+                                            <span className="font-mono font-bold text-slate-800">1000305006</span>
+                                        </div>
+                                        <div className="flex justify-between py-2 border-b">
+                                            <span className="text-slate-600 font-medium">Account Name:</span>
+                                            <span className="font-semibold text-slate-800">Ruthis Global Services Ltd</span>
+                                        </div>
+                                        <div className="flex justify-between py-2">
+                                            <span className="text-slate-600 font-medium">Bank:</span>
+                                            <span className="font-semibold text-slate-800">{accountBalance || 'Sterling Bank'}</span>
+                                        </div>
                                     </div>
                                     <p className="text-sm text-slate-600 mt-4">
                                         Transfer <strong>{formatCurrency(request.final_pof_naira)}</strong> to the account above

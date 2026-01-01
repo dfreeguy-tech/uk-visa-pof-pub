@@ -27,7 +27,11 @@ export default function Settings() {
             const balance = settings.find(s => s.setting_key === 'account_balance');
             
             if (rate) setExchangeRate(rate.setting_value);
-            if (balance) setAccountBalance(balance.setting_value);
+            if (balance) {
+                setAccountBalance(balance.setting_value);
+            } else {
+                setAccountBalance('Sterling Bank');
+            }
             
             return settings;
         },
@@ -131,23 +135,35 @@ export default function Settings() {
                         <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50">
                             <CardTitle className="flex items-center gap-2">
                                 <Building2 className="w-5 h-5 text-green-600" />
-                                Account Information
+                                Bank Name
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="pt-6">
                             <div className="space-y-4">
+                                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                                    <h4 className="font-semibold text-slate-800 mb-3">Payment Account Details</h4>
+                                    <div className="space-y-2 text-sm">
+                                        <div className="flex justify-between">
+                                            <span className="text-slate-600">Account Number:</span>
+                                            <span className="font-mono font-bold">1000305006</span>
+                                        </div>
+                                        <div className="flex justify-between">
+                                            <span className="text-slate-600">Account Name:</span>
+                                            <span className="font-semibold">Ruthis Global Services Ltd</span>
+                                        </div>
+                                    </div>
+                                </div>
                                 <div>
-                                    <Label htmlFor="account_balance">Company Account Details</Label>
-                                    <Textarea
+                                    <Label htmlFor="account_balance">Bank Name</Label>
+                                    <Input
                                         id="account_balance"
                                         value={accountBalance}
                                         onChange={(e) => setAccountBalance(e.target.value)}
-                                        placeholder="Enter account details shown to clients..."
-                                        rows={6}
-                                        className="mt-2 font-mono text-sm"
+                                        placeholder="e.g., Sterling Bank"
+                                        className="mt-2"
                                     />
                                     <p className="text-sm text-slate-600 mt-2">
-                                        This information will be displayed to clients for payment purposes.
+                                        Enter the bank name to be displayed with the account details above.
                                     </p>
                                 </div>
                             </div>
