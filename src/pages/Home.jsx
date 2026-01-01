@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import POFCalculator from '../components/request/POFCalculator';
 import { Shield, TrendingUp, FileCheck, ArrowRight, CheckCircle2 } from 'lucide-react';
-import { createPageUrl } from './utils';
+import { createPageUrl } from '../utils';
 import { toast } from 'sonner';
 
 export default function Home() {

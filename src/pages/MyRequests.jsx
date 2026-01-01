@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import RequestCard from '../components/request/RequestCard';
 import { Plus, FolderOpen } from 'lucide-react';
-import { createPageUrl } from './utils';
+import { createPageUrl } from '../utils';
 
 export default function MyRequests() {
     const navigate = useNavigate();
