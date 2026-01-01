@@ -1,0 +1,182 @@
+import React, { useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { AlertCircle, Save, Loader2, TrendingUp, Building2 } from 'lucide-react';
+import { toast } from 'sonner';
+
+export default function Settings() {
+    const queryClient = useQueryClient();
+    const [exchangeRate, setExchangeRate] = useState('');
+    const [accountBalance, setAccountBalance] = useState('');
+
+    const { data: user } = useQuery({
+        queryKey: ['user'],
+        queryFn: () => base44.auth.me()
+    });
+
+    const { isLoading } = useQuery({
+        queryKey: ['settings'],
+        queryFn: async () => {
+            const settings = await base44.entities.Settings.list();
+            const rate = settings.find(s => s.setting_key === 'exchange_rate');
+            const balance = settings.find(s => s.setting_key === 'account_balance');
+            
+            if (rate) setExchangeRate(rate.setting_value);
+            if (balance) setAccountBalance(balance.setting_value);
+            
+            return settings;
+        },
+        enabled: user?.role === 'admin'
+    });
+
+    const saveSettingsMutation = useMutation({
+        mutationFn: async () => {
+            const settings = await base44.entities.Settings.list();
+            
+            const rateSettings = settings.find(s => s.setting_key === 'exchange_rate');
+            const balanceSettings = settings.find(s => s.setting_key === 'account_balance');
+            
+            if (rateSettings) {
+                await base44.entities.Settings.update(rateSettings.id, {
+                    setting_value: exchangeRate
+                });
+            } else {
+                await base44.entities.Settings.create({
+                    setting_key: 'exchange_rate',
+                    setting_value: exchangeRate,
+                    description: 'Current GBP to Naira exchange rate'
+                });
+            }
+            
+            if (balanceSettings) {
+                await base44.entities.Settings.update(balanceSettings.id, {
+                    setting_value: accountBalance
+                });
+            } else {
+                await base44.entities.Settings.create({
+                    setting_key: 'account_balance',
+                    setting_value: accountBalance,
+                    description: 'Company account balance information'
+                });
+            }
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries(['settings']);
+            toast.success('Settings saved successfully!');
+        },
+        onError: () => {
+            toast.error('Failed to save settings. Please try again.');
+        }
+    });
+
+    if (user?.role !== 'admin') {
+        return (
+            <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center">
+                <Card className="max-w-md">
+                    <CardContent className="pt-6 text-center">
+                        <AlertCircle className="w-12 h-12 text-amber-500 mx-auto mb-4" />
+                        <h2 className="text-xl font-bold text-slate-800 mb-2">Access Denied</h2>
+                        <p className="text-slate-600">You need admin privileges to access this page.</p>
+                    </CardContent>
+                </Card>
+            </div>
+        );
+    }
+
+    return (
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 py-12">
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="mb-8">
+                    <h1 className="text-3xl font-bold text-slate-800 mb-2">Settings</h1>
+                    <p className="text-slate-600">Manage application settings and configurations</p>
+                </div>
+
+                <div className="space-y-6">
+                    {/* Exchange Rate */}
+                    <Card>
+                        <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50">
+                            <CardTitle className="flex items-center gap-2">
+                                <TrendingUp className="w-5 h-5 text-blue-600" />
+                                Exchange Rate Configuration
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="pt-6">
+                            <div className="space-y-4">
+                                <div>
+                                    <Label htmlFor="exchange_rate">GBP to Naira Exchange Rate</Label>
+                                    <Input
+                                        id="exchange_rate"
+                                        type="number"
+                                        step="0.01"
+                                        value={exchangeRate}
+                                        onChange={(e) => setExchangeRate(e.target.value)}
+                                        placeholder="e.g., 2100.00"
+                                        className="mt-2"
+                                    />
+                                    <p className="text-sm text-slate-600 mt-2">
+                                        Current rate used for POF calculations. Update this regularly.
+                                    </p>
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    {/* Account Balance */}
+                    <Card>
+                        <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50">
+                            <CardTitle className="flex items-center gap-2">
+                                <Building2 className="w-5 h-5 text-green-600" />
+                                Account Information
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="pt-6">
+                            <div className="space-y-4">
+                                <div>
+                                    <Label htmlFor="account_balance">Company Account Details</Label>
+                                    <Textarea
+                                        id="account_balance"
+                                        value={accountBalance}
+                                        onChange={(e) => setAccountBalance(e.target.value)}
+                                        placeholder="Enter account details shown to clients..."
+                                        rows={6}
+                                        className="mt-2 font-mono text-sm"
+                                    />
+                                    <p className="text-sm text-slate-600 mt-2">
+                                        This information will be displayed to clients for payment purposes.
+                                    </p>
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    {/* Save Button */}
+                    <div className="flex justify-end">
+                        <Button
+                            onClick={() => saveSettingsMutation.mutate()}
+                            disabled={saveSettingsMutation.isPending || isLoading}
+                            size="lg"
+                            className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
+                        >
+                            {saveSettingsMutation.isPending ? (
+                                <>
+                                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                                    Saving...
+                                </>
+                            ) : (
+                                <>
+                                    <Save className="w-5 h-5 mr-2" />
+                                    Save Settings
+                                </>
+                            )}
+                        </Button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
