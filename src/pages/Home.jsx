@@ -12,47 +12,47 @@ import { createPageUrl } from '../utils';
 import { toast } from 'sonner';
 
 export default function Home() {
-    const navigate = useNavigate();
-    const queryClient = useQueryClient();
-    const [exchangeRate, setExchangeRate] = useState('');
-    const [showCalculator, setShowCalculator] = useState(false);
-    const rateInputRef = React.useRef(null);
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [exchangeRate, setExchangeRate] = useState('');
+  const [showCalculator, setShowCalculator] = useState(false);
+  const rateInputRef = React.useRef(null);
 
-    const { data: settings, isLoading: loadingSettings } = useQuery({
-        queryKey: ['settings'],
-        queryFn: async () => {
-            const data = await base44.entities.Settings.list();
-            const rateSettings = data.find(s => s.setting_key === 'exchange_rate');
-            if (rateSettings) {
-                setExchangeRate(rateSettings.setting_value);
-            }
-            return data;
-        }
-    });
+  const { data: settings, isLoading: loadingSettings } = useQuery({
+    queryKey: ['settings'],
+    queryFn: async () => {
+      const data = await base44.entities.Settings.list();
+      const rateSettings = data.find((s) => s.setting_key === 'exchange_rate');
+      if (rateSettings) {
+        setExchangeRate(rateSettings.setting_value);
+      }
+      return data;
+    }
+  });
 
-    const createRequestMutation = useMutation({
-        mutationFn: async (requestData) => {
-            return await base44.entities.ProofOfFundsRequest.create({
-                ...requestData,
-                status: 'payment_pending'
-            });
-        },
-        onSuccess: (data) => {
-            queryClient.invalidateQueries(['requests']);
-            toast.success('Request created successfully!');
-            navigate(createPageUrl(`RequestDetails?id=${data.id}`));
-        },
-        onError: () => {
-            toast.error('Failed to create request. Please try again.');
-        }
-    });
+  const createRequestMutation = useMutation({
+    mutationFn: async (requestData) => {
+      return await base44.entities.ProofOfFundsRequest.create({
+        ...requestData,
+        status: 'payment_pending'
+      });
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries(['requests']);
+      toast.success('Request created successfully!');
+      navigate(createPageUrl(`RequestDetails?id=${data.id}`));
+    },
+    onError: () => {
+      toast.error('Failed to create request. Please try again.');
+    }
+  });
 
-    const handleCalculate = (data) => {
-        createRequestMutation.mutate(data);
-    };
+  const handleCalculate = (data) => {
+    createRequestMutation.mutate(data);
+  };
 
-    return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
             {/* Hero Section */}
             <div className="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
@@ -70,25 +70,25 @@ export default function Home() {
                         </p>
                         <div className="flex flex-col sm:flex-row gap-4 justify-center">
                             <Button
-                                size="lg"
-                                onClick={() => {
-                                    setShowCalculator(true);
-                                    setTimeout(() => {
-                                        rateInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                                        rateInputRef.current?.focus();
-                                    }, 100);
-                                }}
-                                className="bg-white text-blue-900 hover:bg-blue-50 text-lg px-8 py-6"
-                            >
+                size="lg"
+                onClick={() => {
+                  setShowCalculator(true);
+                  setTimeout(() => {
+                    rateInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    rateInputRef.current?.focus();
+                  }, 100);
+                }}
+                className="bg-white text-blue-900 hover:bg-blue-50 text-lg px-8 py-6">
+
                                 Start Your Application
                                 <ArrowRight className="w-5 h-5 ml-2" />
                             </Button>
                             <Button
-                                size="lg"
-                                variant="outline"
-                                onClick={() => navigate(createPageUrl('MyRequests'))}
-                                className="border-white text-white hover:bg-white/10 text-lg px-8 py-6"
-                            >
+                size="lg"
+                variant="outline"
+                onClick={() => navigate(createPageUrl('MyRequests'))} className="bg-background text-green-600 px-8 py-6 text-lg font-medium rounded-md inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border shadow-sm hover:text-accent-foreground h-10 border-white hover:bg-white/10">
+
+
                                 Track My Application
                             </Button>
                         </div>
@@ -143,8 +143,8 @@ export default function Home() {
                 </div>
 
                 {/* Calculator Section */}
-                {showCalculator && (
-                    <div className="mb-16">
+                {showCalculator &&
+        <div className="mb-16">
                         <div className="max-w-3xl mx-auto mb-8">
                             <Card className="bg-amber-50 border-amber-200">
                                 <CardContent className="pt-6">
@@ -162,22 +162,22 @@ export default function Home() {
                                                         GBP to Naira Rate
                                                     </Label>
                                                     <Input
-                                                        ref={rateInputRef}
-                                                        id="rate"
-                                                        type="number"
-                                                        step="0.01"
-                                                        value={exchangeRate}
-                                                        onChange={(e) => setExchangeRate(e.target.value)}
-                                                        placeholder="Enter current rate (e.g., 2100)"
-                                                        className="mt-1"
-                                                    />
+                          ref={rateInputRef}
+                          id="rate"
+                          type="number"
+                          step="0.01"
+                          value={exchangeRate}
+                          onChange={(e) => setExchangeRate(e.target.value)}
+                          placeholder="Enter current rate (e.g., 2100)"
+                          className="mt-1" />
+
                                                 </div>
-                                                {exchangeRate && (
-                                                    <div className="flex items-center gap-2 text-green-600 mt-6">
+                                                {exchangeRate &&
+                      <div className="flex items-center gap-2 text-green-600 mt-6">
                                                         <CheckCircle2 className="w-5 h-5" />
                                                         <span className="text-sm font-medium">Rate set</span>
                                                     </div>
-                                                )}
+                      }
                                             </div>
                                         </div>
                                     </div>
@@ -185,17 +185,17 @@ export default function Home() {
                             </Card>
                         </div>
 
-                        {exchangeRate && (
-                            <div className="max-w-3xl mx-auto">
+                        {exchangeRate &&
+          <div className="max-w-3xl mx-auto">
                                 <POFCalculator
-                                    onCalculate={handleCalculate}
-                                    exchangeRate={exchangeRate}
-                                    isLoading={createRequestMutation.isPending}
-                                />
+              onCalculate={handleCalculate}
+              exchangeRate={exchangeRate}
+              isLoading={createRequestMutation.isPending} />
+
                             </div>
-                        )}
+          }
                     </div>
-                )}
+        }
 
                 {/* How It Works */}
                 <div className="mt-16 max-w-4xl mx-auto">
@@ -204,12 +204,12 @@ export default function Home() {
                     </h2>
                     <div className="space-y-6">
                         {[
-                            { step: 1, title: 'Submit Your Details', desc: 'Enter your tuition fees, deposit paid, and maintenance requirements' },
-                            { step: 2, title: 'Get Instant Calculation', desc: 'View your POF amount in Naira with exchange rate and buffer applied' },
-                            { step: 3, title: 'Upload Payment Receipt', desc: 'Make payment and upload your receipt for verification' },
-                            { step: 4, title: 'Track Your Application', desc: 'Monitor your request status in real-time until completion' }
-                        ].map((item) => (
-                            <div key={item.step} className="flex gap-6 items-start">
+            { step: 1, title: 'Submit Your Details', desc: 'Enter your tuition fees, deposit paid, and maintenance requirements' },
+            { step: 2, title: 'Get Instant Calculation', desc: 'View your POF amount in Naira with exchange rate and buffer applied' },
+            { step: 3, title: 'Upload Payment Receipt', desc: 'Make payment and upload your receipt for verification' },
+            { step: 4, title: 'Track Your Application', desc: 'Monitor your request status in real-time until completion' }].
+            map((item) =>
+            <div key={item.step} className="flex gap-6 items-start">
                                 <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-indigo-600 text-white rounded-xl flex items-center justify-center font-bold text-lg flex-shrink-0">
                                     {item.step}
                                 </div>
@@ -218,10 +218,10 @@ export default function Home() {
                                     <p className="text-slate-600">{item.desc}</p>
                                 </div>
                             </div>
-                        ))}
+            )}
                     </div>
                 </div>
             </div>
-        </div>
-    );
+        </div>);
+
 }
