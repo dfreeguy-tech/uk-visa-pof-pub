@@ -26,7 +26,7 @@ export default function POFCalculator({ onCalculate, exchangeRate, isLoading }) 
     // Auto-calculate maintenance fee based on location and duration
     useEffect(() => {
         if (formData.study_location && formData.course_duration_months) {
-            const monthlyRate = formData.study_location === 'london' ? 1334 : 1023;
+            const monthlyRate = formData.study_location === 'london' ? 1529 : 1171;
             const durationMonths = parseFloat(formData.course_duration_months);
             const maxMonths = durationMonths > 9 ? 9 : durationMonths; // UK visa max is 9 months
             const maintenanceFee = monthlyRate * maxMonths;
@@ -242,7 +242,7 @@ export default function POFCalculator({ onCalculate, exchangeRate, isLoading }) 
                                 />
                                 {formData.visa_type === 'student' && formData.study_location && (
                                     <p className="text-xs text-slate-600">
-                                        {formData.study_location === 'london' ? '£1,334/month' : '£1,023/month'} × {Math.min(parseFloat(formData.course_duration_months) || 0, 9)} months
+                                        {formData.study_location === 'london' ? '£1,529/month' : '£1,171/month'} × {Math.min(parseFloat(formData.course_duration_months) || 0, 9)} months
                                     </p>
                                 )}
                             </div>
