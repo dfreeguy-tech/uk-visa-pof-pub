@@ -20,6 +20,8 @@ export default function POFCalculator({ onCalculate, exchangeRate, isLoading }) 
     });
 
     const [calculation, setCalculation] = useState(null);
+    const [useCustomAmount, setUseCustomAmount] = useState(false);
+    const [customAmount, setCustomAmount] = useState('');
 
     // Auto-calculate maintenance fee based on location and duration
     useEffect(() => {
@@ -61,9 +63,14 @@ export default function POFCalculator({ onCalculate, exchangeRate, isLoading }) 
     const handleSubmit = (e) => {
         e.preventDefault();
         if (calculation) {
+            const finalAmount = useCustomAmount && customAmount 
+                ? parseFloat(customAmount) 
+                : calculation.final_pof_naira;
+            
             onCalculate({
                 ...formData,
-                ...calculation
+                ...calculation,
+                final_pof_naira: finalAmount
             });
         }
     };
@@ -280,18 +287,58 @@ export default function POFCalculator({ onCalculate, exchangeRate, isLoading }) 
                                     </span>
                                 </div>
                                 <div className="flex justify-between items-center py-3 border-t-2 border-blue-200 bg-white rounded-lg px-4 mt-3">
-                                    <span className="text-base font-bold text-slate-800">Final POF Required</span>
+                                    <span className="text-base font-bold text-slate-800">Calculated POF</span>
                                     <span className="text-xl font-bold text-blue-600">
                                         {formatCurrency(calculation.final_pof_naira)}
                                     </span>
                                 </div>
+                            </div>
+
+                            {/* Custom Amount Option */}
+                            <div className="space-y-3 pt-4 border-t">
+                                <div className="flex items-center gap-3">
+                                    <input
+                                        type="checkbox"
+                                        id="useCustom"
+                                        checked={useCustomAmount}
+                                        onChange={(e) => {
+                                            setUseCustomAmount(e.target.checked);
+                                            if (!e.target.checked) setCustomAmount('');
+                                        }}
+                                        className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                    />
+                                    <Label htmlFor="useCustom" className="text-sm font-medium cursor-pointer">
+                                        Use custom amount instead
+                                    </Label>
+                                </div>
+                                
+                                {useCustomAmount && (
+                                    <div className="space-y-2">
+                                        <Label htmlFor="custom_amount">Custom POF Amount (Naira) *</Label>
+                                        <Input
+                                            id="custom_amount"
+                                            type="number"
+                                            step="0.01"
+                                            value={customAmount}
+                                            onChange={(e) => setCustomAmount(e.target.value)}
+                                            placeholder="Enter custom amount..."
+                                            className="text-lg font-semibold"
+                                            required
+                                        />
+                                        {customAmount && (
+                                            <p className="text-sm text-green-600 font-medium">
+                                                Final Amount: {formatCurrency(parseFloat(customAmount))}
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
                             </div>
                         </div>
                     )}
 
                     <Button
                         type="submit"
-                        disabled={!calculation || isLoading}
+                        disabled={!calculation || isLoading || (useCustomAmount && !customAmount)}
                         className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-6 text-base"
                     >
                         {isLoading ? (
