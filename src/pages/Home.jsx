@@ -16,6 +16,7 @@ export default function Home() {
     const queryClient = useQueryClient();
     const [exchangeRate, setExchangeRate] = useState('');
     const [showCalculator, setShowCalculator] = useState(false);
+    const rateInputRef = React.useRef(null);
 
     const { data: settings, isLoading: loadingSettings } = useQuery({
         queryKey: ['settings'],
@@ -70,7 +71,13 @@ export default function Home() {
                         <div className="flex flex-col sm:flex-row gap-4 justify-center">
                             <Button
                                 size="lg"
-                                onClick={() => setShowCalculator(true)}
+                                onClick={() => {
+                                    setShowCalculator(true);
+                                    setTimeout(() => {
+                                        rateInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                        rateInputRef.current?.focus();
+                                    }, 100);
+                                }}
                                 className="bg-white text-blue-900 hover:bg-blue-50 text-lg px-8 py-6"
                             >
                                 Start Your Application
@@ -155,6 +162,7 @@ export default function Home() {
                                                         GBP to Naira Rate
                                                     </Label>
                                                     <Input
+                                                        ref={rateInputRef}
                                                         id="rate"
                                                         type="number"
                                                         step="0.01"
