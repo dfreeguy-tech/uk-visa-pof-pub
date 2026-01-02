@@ -21,7 +21,7 @@ export default function MyRequests() {
         queryFn: async () => {
             if (!user?.email) return [];
             return await base44.entities.ProofOfFundsRequest.filter(
-                { client_email: user.email },
+                { created_by: user.email },
                 '-created_date'
             );
         },
