@@ -241,9 +241,17 @@ export default function RequestDetails() {
                                             <span className="font-semibold text-slate-800">{accountBalance || 'Parallex Bank'}</span>
                                         </div>
                                     </div>
-                                    <p className="text-sm text-slate-600 mt-4">
-                                        Transfer <strong>{formatCurrency(request.final_pof_naira)}</strong> to the account above
-                                    </p>
+                                    <div className="mt-4 space-y-2">
+                                        <div className="bg-blue-50 border border-blue-200 rounded p-3">
+                                            <p className="text-xs text-slate-600 mb-1">Service Fee (2% of POF):</p>
+                                            <p className="text-2xl font-bold text-blue-600">
+                                                {formatCurrency(request.final_pof_naira * 0.02)}
+                                            </p>
+                                        </div>
+                                        <p className="text-sm text-slate-600">
+                                            Transfer the service fee amount above to the account
+                                        </p>
+                                    </div>
                                 </div>
 
                                 <div className="space-y-3">
