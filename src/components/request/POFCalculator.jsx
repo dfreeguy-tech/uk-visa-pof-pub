@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Calculator, ArrowRight, Loader2 } from "lucide-react";
+import { Calculator, ArrowRight, Loader2, GraduationCap, Briefcase } from "lucide-react";
 
 export default function POFCalculator({ onCalculate, exchangeRate, isLoading }) {
     const [formData, setFormData] = useState({
@@ -35,10 +35,23 @@ export default function POFCalculator({ onCalculate, exchangeRate, isLoading }) 
     }, [formData.study_location, formData.course_duration_months]);
 
     useEffect(() => {
-        if (formData.tuition_fee_gbp && formData.deposit_paid_gbp && formData.maintenance_fee_gbp && exchangeRate) {
+        if (formData.visa_type === 'work' && customAmount && exchangeRate) {
+            // For work visa, use custom amount directly
+            const rate = parseFloat(exchangeRate) || 0;
+            const amount = parseFloat(customAmount) || 0;
+            const finalPOF = amount + 2000000;
+            
+            setCalculation({
+                outstanding_balance_gbp: 0,
+                total_required_gbp: amount / rate,
+                total_naira: amount,
+                final_pof_naira: finalPOF,
+                exchange_rate: rate
+            });
+        } else if (formData.visa_type === 'student' && formData.tuition_fee_gbp && formData.deposit_paid_gbp && formData.maintenance_fee_gbp && exchangeRate) {
             calculatePOF();
         }
-    }, [formData.tuition_fee_gbp, formData.deposit_paid_gbp, formData.maintenance_fee_gbp, exchangeRate]);
+    }, [formData.tuition_fee_gbp, formData.deposit_paid_gbp, formData.maintenance_fee_gbp, formData.visa_type, customAmount, exchangeRate]);
 
     const calculatePOF = () => {
         const tuition = parseFloat(formData.tuition_fee_gbp) || 0;
@@ -121,32 +134,60 @@ export default function POFCalculator({ onCalculate, exchangeRate, isLoading }) 
                                 />
                             </div>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="client_phone">Phone Number *</Label>
-                                <Input
-                                    id="client_phone"
-                                    value={formData.client_phone}
-                                    onChange={(e) => setFormData({ ...formData, client_phone: e.target.value })}
-                                    placeholder="+234 XXX XXX XXXX"
-                                    required
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="visa_type">Visa Type *</Label>
-                                <Select
-                                    value={formData.visa_type}
-                                    onValueChange={(value) => setFormData({ ...formData, visa_type: value })}
-                                    required
+                        <div className="space-y-2">
+                            <Label htmlFor="client_phone">Phone Number *</Label>
+                            <Input
+                                id="client_phone"
+                                value={formData.client_phone}
+                                onChange={(e) => setFormData({ ...formData, client_phone: e.target.value })}
+                                placeholder="+234 XXX XXX XXXX"
+                                required
+                            />
+                        </div>
+                        
+                        <div className="space-y-3 pt-4 border-t">
+                            <Label>Visa Type *</Label>
+                            <div className="grid grid-cols-2 gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setFormData({ ...formData, visa_type: 'student' });
+                                        setCustomAmount('');
+                                        setCalculation(null);
+                                    }}
+                                    className={`flex flex-col items-center gap-3 p-4 rounded-lg border-2 transition-all ${
+                                        formData.visa_type === 'student'
+                                            ? 'border-blue-600 bg-blue-50 text-blue-700'
+                                            : 'border-slate-200 hover:border-slate-300'
+                                    }`}
                                 >
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select visa type" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="student">Student Visa</SelectItem>
-                                        <SelectItem value="work">Work Visa</SelectItem>
-                                    </SelectContent>
-                                </Select>
+                                    <GraduationCap className="w-8 h-8" />
+                                    <span className="font-semibold">Student Visa</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setFormData({ 
+                                            ...formData, 
+                                            visa_type: 'work',
+                                            tuition_fee_gbp: '',
+                                            deposit_paid_gbp: '',
+                                            maintenance_fee_gbp: '',
+                                            study_location: '',
+                                            course_duration_months: ''
+                                        });
+                                        setCustomAmount('');
+                                        setCalculation(null);
+                                    }}
+                                    className={`flex flex-col items-center gap-3 p-4 rounded-lg border-2 transition-all ${
+                                        formData.visa_type === 'work'
+                                            ? 'border-blue-600 bg-blue-50 text-blue-700'
+                                            : 'border-slate-200 hover:border-slate-300'
+                                    }`}
+                                >
+                                    <Briefcase className="w-8 h-8" />
+                                    <span className="font-semibold">Work Visa</span>
+                                </button>
                             </div>
                         </div>
                         
@@ -192,62 +233,90 @@ export default function POFCalculator({ onCalculate, exchangeRate, isLoading }) 
                     </div>
 
                     {/* Financial Information */}
-                    <div className="space-y-4 pt-4 border-t">
-                        <h3 className="text-sm font-semibold text-slate-700 uppercase tracking-wide">
-                            Financial Details (GBP)
-                        </h3>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="tuition_fee_gbp">Total Tuition Fee *</Label>
-                                <Input
-                                    id="tuition_fee_gbp"
-                                    type="number"
-                                    step="0.01"
-                                    value={formData.tuition_fee_gbp}
-                                    onChange={(e) => setFormData({ ...formData, tuition_fee_gbp: e.target.value })}
-                                    placeholder="0.00"
-                                    required
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="deposit_paid_gbp">Deposit Paid *</Label>
-                                <Input
-                                    id="deposit_paid_gbp"
-                                    type="number"
-                                    step="0.01"
-                                    value={formData.deposit_paid_gbp}
-                                    onChange={(e) => setFormData({ ...formData, deposit_paid_gbp: e.target.value })}
-                                    placeholder="0.00"
-                                    required
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="maintenance_fee_gbp">
-                                    Maintenance Fee *
+                    {formData.visa_type === 'student' && (
+                        <div className="space-y-4 pt-4 border-t">
+                            <h3 className="text-sm font-semibold text-slate-700 uppercase tracking-wide">
+                                Financial Details (GBP)
+                            </h3>
+                            <div className="grid grid-cols-1 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="tuition_fee_gbp">Total Tuition Fee *</Label>
+                                    <Input
+                                        id="tuition_fee_gbp"
+                                        type="number"
+                                        step="0.01"
+                                        value={formData.tuition_fee_gbp}
+                                        onChange={(e) => setFormData({ ...formData, tuition_fee_gbp: e.target.value })}
+                                        placeholder="0.00"
+                                        required
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="deposit_paid_gbp">Deposit Paid *</Label>
+                                    <Input
+                                        id="deposit_paid_gbp"
+                                        type="number"
+                                        step="0.01"
+                                        value={formData.deposit_paid_gbp}
+                                        onChange={(e) => setFormData({ ...formData, deposit_paid_gbp: e.target.value })}
+                                        placeholder="0.00"
+                                        required
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="maintenance_fee_gbp">
+                                        Maintenance Fee *
+                                        {formData.study_location && (
+                                            <span className="text-xs font-normal text-green-600 ml-2">
+                                                (Auto-calculated)
+                                            </span>
+                                        )}
+                                    </Label>
+                                    <Input
+                                        id="maintenance_fee_gbp"
+                                        type="number"
+                                        step="0.01"
+                                        value={formData.maintenance_fee_gbp}
+                                        onChange={(e) => setFormData({ ...formData, maintenance_fee_gbp: e.target.value })}
+                                        placeholder="0.00"
+                                        required
+                                        disabled={!formData.study_location}
+                                    />
                                     {formData.study_location && (
-                                        <span className="text-xs font-normal text-green-600 ml-2">
-                                            (Auto-calculated)
-                                        </span>
+                                        <p className="text-xs text-slate-600">
+                                            {formData.study_location === 'london' ? '£1,529/month' : '£1,171/month'} × {Math.min(parseFloat(formData.course_duration_months) || 0, 9)} months
+                                        </p>
                                     )}
-                                </Label>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {formData.visa_type === 'work' && (
+                        <div className="space-y-4 pt-4 border-t">
+                            <h3 className="text-sm font-semibold text-slate-700 uppercase tracking-wide">
+                                Amount Needed
+                            </h3>
+                            <div className="space-y-2">
+                                <Label htmlFor="work_amount">Amount Required (Naira) *</Label>
                                 <Input
-                                    id="maintenance_fee_gbp"
+                                    id="work_amount"
                                     type="number"
                                     step="0.01"
-                                    value={formData.maintenance_fee_gbp}
-                                    onChange={(e) => setFormData({ ...formData, maintenance_fee_gbp: e.target.value })}
-                                    placeholder="0.00"
+                                    value={customAmount}
+                                    onChange={(e) => setCustomAmount(e.target.value)}
+                                    placeholder="Enter amount in Naira..."
+                                    className="text-lg font-semibold"
                                     required
-                                    disabled={formData.visa_type === 'student' && !formData.study_location}
                                 />
-                                {formData.visa_type === 'student' && formData.study_location && (
-                                    <p className="text-xs text-slate-600">
-                                        {formData.study_location === 'london' ? '£1,529/month' : '£1,171/month'} × {Math.min(parseFloat(formData.course_duration_months) || 0, 9)} months
+                                {customAmount && (
+                                    <p className="text-sm text-blue-600 font-medium">
+                                        Amount: {formatCurrency(parseFloat(customAmount))}
                                     </p>
                                 )}
                             </div>
                         </div>
-                    </div>
+                    )}
 
                     {/* Calculation Results */}
                     {calculation && (
@@ -256,30 +325,42 @@ export default function POFCalculator({ onCalculate, exchangeRate, isLoading }) 
                                 POF Calculation
                             </h3>
                             <div className="space-y-3">
-                                <div className="flex justify-between items-center py-2">
-                                    <span className="text-sm text-slate-600">Outstanding Balance</span>
-                                    <span className="font-semibold text-slate-800">
-                                        £{calculation.outstanding_balance_gbp.toFixed(2)}
-                                    </span>
-                                </div>
-                                <div className="flex justify-between items-center py-2">
-                                    <span className="text-sm text-slate-600">Total Required (GBP)</span>
-                                    <span className="font-semibold text-slate-800">
-                                        £{calculation.total_required_gbp.toFixed(2)}
-                                    </span>
-                                </div>
-                                <div className="flex justify-between items-center py-2 border-t">
-                                    <span className="text-sm text-slate-600">Exchange Rate</span>
-                                    <span className="font-medium text-blue-600">
-                                        ₦{calculation.exchange_rate.toFixed(2)}/£
-                                    </span>
-                                </div>
-                                <div className="flex justify-between items-center py-2">
-                                    <span className="text-sm text-slate-600">Amount in Naira</span>
-                                    <span className="font-semibold text-slate-800">
-                                        {formatCurrency(calculation.total_naira)}
-                                    </span>
-                                </div>
+                                {formData.visa_type === 'student' && (
+                                    <>
+                                        <div className="flex justify-between items-center py-2">
+                                            <span className="text-sm text-slate-600">Outstanding Balance</span>
+                                            <span className="font-semibold text-slate-800">
+                                                £{calculation.outstanding_balance_gbp.toFixed(2)}
+                                            </span>
+                                        </div>
+                                        <div className="flex justify-between items-center py-2">
+                                            <span className="text-sm text-slate-600">Total Required (GBP)</span>
+                                            <span className="font-semibold text-slate-800">
+                                                £{calculation.total_required_gbp.toFixed(2)}
+                                            </span>
+                                        </div>
+                                        <div className="flex justify-between items-center py-2 border-t">
+                                            <span className="text-sm text-slate-600">Exchange Rate</span>
+                                            <span className="font-medium text-blue-600">
+                                                ₦{calculation.exchange_rate.toFixed(2)}/£
+                                            </span>
+                                        </div>
+                                        <div className="flex justify-between items-center py-2">
+                                            <span className="text-sm text-slate-600">Amount in Naira</span>
+                                            <span className="font-semibold text-slate-800">
+                                                {formatCurrency(calculation.total_naira)}
+                                            </span>
+                                        </div>
+                                    </>
+                                )}
+                                {formData.visa_type === 'work' && (
+                                    <div className="flex justify-between items-center py-2">
+                                        <span className="text-sm text-slate-600">Base Amount</span>
+                                        <span className="font-semibold text-slate-800">
+                                            {formatCurrency(calculation.total_naira)}
+                                        </span>
+                                    </div>
+                                )}
                                 <div className="flex justify-between items-center py-2">
                                     <span className="text-sm text-slate-600">Buffer (Fluctuation)</span>
                                     <span className="font-medium text-amber-600">
@@ -287,58 +368,18 @@ export default function POFCalculator({ onCalculate, exchangeRate, isLoading }) 
                                     </span>
                                 </div>
                                 <div className="flex justify-between items-center py-3 border-t-2 border-blue-200 bg-white rounded-lg px-4 mt-3">
-                                    <span className="text-base font-bold text-slate-800">Calculated POF</span>
+                                    <span className="text-base font-bold text-slate-800">Final POF Amount</span>
                                     <span className="text-xl font-bold text-blue-600">
                                         {formatCurrency(calculation.final_pof_naira)}
                                     </span>
                                 </div>
-                            </div>
-
-                            {/* Custom Amount Option */}
-                            <div className="space-y-3 pt-4 border-t">
-                                <div className="flex items-center gap-3">
-                                    <input
-                                        type="checkbox"
-                                        id="useCustom"
-                                        checked={useCustomAmount}
-                                        onChange={(e) => {
-                                            setUseCustomAmount(e.target.checked);
-                                            if (!e.target.checked) setCustomAmount('');
-                                        }}
-                                        className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                                    />
-                                    <Label htmlFor="useCustom" className="text-sm font-medium cursor-pointer">
-                                        Use custom amount instead
-                                    </Label>
-                                </div>
-                                
-                                {useCustomAmount && (
-                                    <div className="space-y-2">
-                                        <Label htmlFor="custom_amount">Custom POF Amount (Naira) *</Label>
-                                        <Input
-                                            id="custom_amount"
-                                            type="number"
-                                            step="0.01"
-                                            value={customAmount}
-                                            onChange={(e) => setCustomAmount(e.target.value)}
-                                            placeholder="Enter custom amount..."
-                                            className="text-lg font-semibold"
-                                            required
-                                        />
-                                        {customAmount && (
-                                            <p className="text-sm text-green-600 font-medium">
-                                                Final Amount: {formatCurrency(parseFloat(customAmount))}
-                                            </p>
-                                        )}
-                                    </div>
-                                )}
                             </div>
                         </div>
                     )}
 
                     <Button
                         type="submit"
-                        disabled={!calculation || isLoading || (useCustomAmount && !customAmount)}
+                        disabled={!calculation || isLoading}
                         className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-6 text-base"
                     >
                         {isLoading ? (
