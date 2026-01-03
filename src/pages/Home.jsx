@@ -1,55 +1,12 @@
-import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import MultiStepPOF from '../components/request/MultiStepPOF';
-import { Shield, TrendingUp, FileCheck, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Shield, TrendingUp, FileCheck, ArrowRight } from 'lucide-react';
 import { createPageUrl } from '../utils';
-import { toast } from 'sonner';
 
 export default function Home() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const [exchangeRate, setExchangeRate] = useState('');
-  const [showCalculator, setShowCalculator] = useState(false);
-  const rateInputRef = React.useRef(null);
-
-  const { data: settings, isLoading: loadingSettings } = useQuery({
-    queryKey: ['settings'],
-    queryFn: async () => {
-      const data = await base44.entities.Settings.list();
-      const rateSettings = data.find((s) => s.setting_key === 'exchange_rate');
-      if (rateSettings) {
-        setExchangeRate(rateSettings.setting_value);
-      }
-      return data;
-    }
-  });
-
-  const createRequestMutation = useMutation({
-    mutationFn: async (requestData) => {
-      return await base44.entities.ProofOfFundsRequest.create({
-        ...requestData,
-        status: 'payment_pending'
-      });
-    },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries(['requests']);
-      toast.success('Request created successfully!');
-      navigate(createPageUrl(`RequestDetails?id=${data.id}`));
-    },
-    onError: () => {
-      toast.error('Failed to create request. Please try again.');
-    }
-  });
-
-  const handleComplete = (data) => {
-    createRequestMutation.mutate(data);
-  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
@@ -70,15 +27,9 @@ export default function Home() {
                         </p>
                         <div className="flex flex-col sm:flex-row gap-4 justify-center">
                             <Button
-                size="lg"
-                onClick={() => {
-                  setShowCalculator(true);
-                  setTimeout(() => {
-                    rateInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    rateInputRef.current?.focus();
-                  }, 100);
-                }}
-                className="bg-white text-blue-900 hover:bg-blue-50 text-lg px-8 py-6">
+                            size="lg"
+                            onClick={() => navigate(createPageUrl('NewRequest'))}
+                            className="bg-white text-blue-900 hover:bg-blue-50 text-lg px-8 py-6">
 
                                 Start Your Application
                                 <ArrowRight className="w-5 h-5 ml-2" />
@@ -142,59 +93,7 @@ export default function Home() {
                     </Card>
                 </div>
 
-                {/* Calculator Section */}
-                {showCalculator &&
-        <div className="mb-16">
-                        <div className="max-w-3xl mx-auto mb-8">
-                            <Card className="bg-amber-50 border-amber-200">
-                                <CardContent className="pt-6">
-                                    <div className="flex items-start gap-4">
-                                        <div className="w-10 h-10 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0">
-                                            <TrendingUp className="w-5 h-5 text-white" />
-                                        </div>
-                                        <div className="flex-1">
-                                            <h3 className="font-semibold text-slate-800 mb-2">
-                                                Current Exchange Rate
-                                            </h3>
-                                            <div className="flex items-center gap-4">
-                                                <div className="flex-1">
-                                                    <Label htmlFor="rate" className="text-sm text-slate-600">
-                                                        GBP to Naira Rate
-                                                    </Label>
-                                                    <Input
-                          ref={rateInputRef}
-                          id="rate"
-                          type="number"
-                          step="0.01"
-                          value={exchangeRate}
-                          onChange={(e) => setExchangeRate(e.target.value)}
-                          placeholder="Enter current rate (e.g., 2100)"
-                          className="mt-1" />
 
-                                                </div>
-                                                {exchangeRate &&
-                      <div className="flex items-center gap-2 text-green-600 mt-6">
-                                                        <CheckCircle2 className="w-5 h-5" />
-                                                        <span className="text-sm font-medium">Rate set</span>
-                                                    </div>
-                      }
-                                            </div>
-                                        </div>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </div>
-
-                        {exchangeRate &&
-          <div className="max-w-3xl mx-auto">
-                                <MultiStepPOF
-              onComplete={handleComplete}
-              exchangeRate={exchangeRate} />
-
-                            </div>
-          }
-                    </div>
-        }
 
                 {/* How It Works */}
                 <div className="mt-16 max-w-4xl mx-auto">
