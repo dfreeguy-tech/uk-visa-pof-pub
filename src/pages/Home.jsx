@@ -97,6 +97,7 @@ export default function Home() {
             </div>
 
             {/* Features Section */}
+            {!showCalculator && (
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
                 <div className="grid md:grid-cols-3 gap-8 mb-16">
                     <Card className="border-none shadow-xl">
@@ -142,59 +143,7 @@ export default function Home() {
                     </Card>
                 </div>
 
-                {/* Calculator Section */}
-                {showCalculator &&
-        <div className="mb-16">
-                        <div className="max-w-3xl mx-auto mb-8">
-                            <Card className="bg-amber-50 border-amber-200">
-                                <CardContent className="pt-6">
-                                    <div className="flex items-start gap-4">
-                                        <div className="w-10 h-10 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0">
-                                            <TrendingUp className="w-5 h-5 text-white" />
-                                        </div>
-                                        <div className="flex-1">
-                                            <h3 className="font-semibold text-slate-800 mb-2">
-                                                Current Exchange Rate
-                                            </h3>
-                                            <div className="flex items-center gap-4">
-                                                <div className="flex-1">
-                                                    <Label htmlFor="rate" className="text-sm text-slate-600">
-                                                        GBP to Naira Rate
-                                                    </Label>
-                                                    <Input
-                          ref={rateInputRef}
-                          id="rate"
-                          type="number"
-                          step="0.01"
-                          value={exchangeRate}
-                          onChange={(e) => setExchangeRate(e.target.value)}
-                          placeholder="Enter current rate (e.g., 2100)"
-                          className="mt-1" />
 
-                                                </div>
-                                                {exchangeRate &&
-                      <div className="flex items-center gap-2 text-green-600 mt-6">
-                                                        <CheckCircle2 className="w-5 h-5" />
-                                                        <span className="text-sm font-medium">Rate set</span>
-                                                    </div>
-                      }
-                                            </div>
-                                        </div>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </div>
-
-                        {exchangeRate &&
-          <div className="max-w-3xl mx-auto">
-                                <MultiStepPOF
-              onComplete={handleComplete}
-              exchangeRate={exchangeRate} />
-
-                            </div>
-          }
-                    </div>
-        }
 
                 {/* How It Works */}
                 <div className="mt-16 max-w-4xl mx-auto">
@@ -219,8 +168,65 @@ export default function Home() {
                             </div>
             )}
                     </div>
-                </div>
-            </div>
-        </div>);
+                    </div>
+                    </div>
+                    )}
 
-}
+                    {/* Calculator Section */}
+                    {showCalculator && (
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                        <div className="mb-16">
+                            <div className="max-w-3xl mx-auto mb-8">
+                                <Card className="bg-amber-50 border-amber-200">
+                                    <CardContent className="pt-6">
+                                        <div className="flex items-start gap-4">
+                                            <div className="w-10 h-10 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0">
+                                                <TrendingUp className="w-5 h-5 text-white" />
+                                            </div>
+                                            <div className="flex-1">
+                                                <h3 className="font-semibold text-slate-800 mb-2">
+                                                    Current Exchange Rate
+                                                </h3>
+                                                <div className="flex items-center gap-4">
+                                                    <div className="flex-1">
+                                                        <Label htmlFor="rate" className="text-sm text-slate-600">
+                                                            GBP to Naira Rate
+                                                        </Label>
+                                                        <Input
+                          ref={rateInputRef}
+                          id="rate"
+                          type="number"
+                          step="0.01"
+                          value={exchangeRate}
+                          onChange={(e) => setExchangeRate(e.target.value)}
+                          placeholder="Enter current rate (e.g., 2100)"
+                          className="mt-1" />
+
+                                                    </div>
+                                                    {exchangeRate &&
+                      <div className="flex items-center gap-2 text-green-600 mt-6">
+                                                        <CheckCircle2 className="w-5 h-5" />
+                                                        <span className="text-sm font-medium">Rate set</span>
+                                                    </div>
+                      }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            </div>
+
+                            {exchangeRate &&
+                    <div className="max-w-3xl mx-auto">
+                                <MultiStepPOF
+                    onComplete={handleComplete}
+                    exchangeRate={exchangeRate} />
+
+                            </div>
+                    }
+                        </div>
+                    </div>
+                    )}
+                    </div>);
+
+                    }
