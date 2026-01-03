@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import POFCalculator from '../components/request/POFCalculator';
+import MultiStepPOF from '../components/request/MultiStepPOF';
 import { Shield, TrendingUp, FileCheck, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { createPageUrl } from '../utils';
 import { toast } from 'sonner';
@@ -47,7 +47,7 @@ export default function Home() {
     }
   });
 
-  const handleCalculate = (data) => {
+  const handleComplete = (data) => {
     createRequestMutation.mutate(data);
   };
 
@@ -187,10 +187,9 @@ export default function Home() {
 
                         {exchangeRate &&
           <div className="max-w-3xl mx-auto">
-                                <POFCalculator
-              onCalculate={handleCalculate}
-              exchangeRate={exchangeRate}
-              isLoading={createRequestMutation.isPending} />
+                                <MultiStepPOF
+              onComplete={handleComplete}
+              exchangeRate={exchangeRate} />
 
                             </div>
           }
