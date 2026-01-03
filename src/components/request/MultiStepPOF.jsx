@@ -23,6 +23,8 @@ export default function MultiStepPOF({ exchangeRate, onComplete }) {
     const [calculation, setCalculation] = useState(null);
     const [uploadingReceipt, setUploadingReceipt] = useState(false);
     const [receiptUrl, setReceiptUrl] = useState('');
+    const [useCustomAmount, setUseCustomAmount] = useState(false);
+    const [studentCustomAmount, setStudentCustomAmount] = useState('');
 
     // Auto-calculate maintenance fee
     useEffect(() => {
@@ -454,10 +456,54 @@ export default function MultiStepPOF({ exchangeRate, onComplete }) {
                             <div className="flex justify-between py-3 border-t-2 border-blue-200 bg-white rounded-lg px-4">
                                 <span className="font-bold text-slate-800">Final POF Amount</span>
                                 <span className="text-xl font-bold text-blue-600">
-                                    {formatCurrency(calculation.final_pof_naira)}
+                                    {formatCurrency(useCustomAmount && studentCustomAmount ? parseFloat(studentCustomAmount) + 2000000 : calculation.final_pof_naira)}
                                 </span>
                             </div>
                         </div>
+
+                        {formData.visa_type === 'student' && (
+                            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 space-y-3">
+                                <div className="flex items-center gap-2">
+                                    <input
+                                        type="checkbox"
+                                        id="custom-amount-toggle"
+                                        checked={useCustomAmount}
+                                        onChange={(e) => setUseCustomAmount(e.target.checked)}
+                                        className="w-4 h-4 text-blue-600 rounded"
+                                    />
+                                    <Label htmlFor="custom-amount-toggle" className="cursor-pointer font-medium text-slate-700">
+                                        Use custom POF amount
+                                    </Label>
+                                </div>
+                                {useCustomAmount && (
+                                    <div className="space-y-2">
+                                        <Label htmlFor="student-custom-amount">Custom POF Amount (Naira)</Label>
+                                        <Input
+                                            id="student-custom-amount"
+                                            type="number"
+                                            step="0.01"
+                                            value={studentCustomAmount}
+                                            onChange={(e) => {
+                                                setStudentCustomAmount(e.target.value);
+                                                const amount = parseFloat(e.target.value) || 0;
+                                                setCalculation({
+                                                    ...calculation,
+                                                    total_naira: amount,
+                                                    final_pof_naira: amount + 2000000
+                                                });
+                                            }}
+                                            placeholder="Enter custom amount..."
+                                            className="text-lg font-semibold"
+                                        />
+                                        {studentCustomAmount && (
+                                            <p className="text-sm text-blue-600 font-medium">
+                                                Final POF: {formatCurrency(parseFloat(studentCustomAmount) + 2000000)}
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        )}
 
                         <div className="flex gap-3">
                             <Button onClick={handleBack} variant="outline" className="flex-1">
