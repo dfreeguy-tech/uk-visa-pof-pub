@@ -109,7 +109,7 @@ export default function Layout({ children, currentPageName }) {
                                 <h3 className="font-semibold mb-3 text-sm">Contact</h3>
                                 <ul className="space-y-2 text-slate-400 text-sm">
                                     <li>Email: info@easyroutetravels.com</li>
-                                    <li>Phone: +2348135142834</li>
+                                    <li>Phone: +2348135142834; +447881829706</li>
                                     <li>Hours: Mon-Fri, 9AM-6PM</li>
                                     <li>
                                         <a 
