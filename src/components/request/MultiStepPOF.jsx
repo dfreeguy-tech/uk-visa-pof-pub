@@ -69,26 +69,26 @@ export default function MultiStepPOF({ exchangeRate, onComplete }) {
     };
 
     const handleNext = () => {
-        if (currentStep === 2 && formData.visa_type === 'student') {
-            setCurrentStep(3);
-        } else if (currentStep === 2 && formData.visa_type === 'work') {
+        if (currentStep === 3 && formData.visa_type === 'student') {
+            setCurrentStep(4);
+        } else if (currentStep === 3 && formData.visa_type === 'work') {
             const calc = calculatePOF();
             setCalculation(calc);
-            setCurrentStep(4);
-        } else if (currentStep === 3) {
+            setCurrentStep(5);
+        } else if (currentStep === 4) {
             const calc = calculatePOF();
             setCalculation(calc);
-            setCurrentStep(4);
+            setCurrentStep(5);
         } else {
             setCurrentStep(currentStep + 1);
         }
     };
 
     const handleBack = () => {
-        if (currentStep === 4 && formData.visa_type === 'work') {
-            setCurrentStep(2);
-        } else if (currentStep === 3 && formData.visa_type === 'student') {
-            setCurrentStep(2);
+        if (currentStep === 5 && formData.visa_type === 'work') {
+            setCurrentStep(3);
+        } else if (currentStep === 4 && formData.visa_type === 'student') {
+            setCurrentStep(3);
         } else {
             setCurrentStep(currentStep - 1);
         }
@@ -125,7 +125,7 @@ export default function MultiStepPOF({ exchangeRate, onComplete }) {
         }).format(amount);
     };
 
-    const totalSteps = formData.visa_type === 'work' ? 5 : 6;
+    const totalSteps = formData.visa_type === 'work' ? 6 : 7;
 
     return (
         <Card className="border-2 border-slate-200">
@@ -147,81 +147,45 @@ export default function MultiStepPOF({ exchangeRate, onComplete }) {
                 </div>
             </CardHeader>
             <CardContent className="pt-6">
-                {/* Step 1: Personal Info + Visa Type */}
+                {/* Step 1: Visa Type Selection + Exchange Rate */}
                 {currentStep === 1 && (
                     <div className="space-y-6">
-                        <div>
-                            <h3 className="text-lg font-semibold text-slate-800 mb-4">Personal Information</h3>
-                            <div className="space-y-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="client_name">Full Name *</Label>
-                                    <Input
-                                        id="client_name"
-                                        value={formData.client_name}
-                                        onChange={(e) => setFormData({ ...formData, client_name: e.target.value })}
-                                        placeholder="John Doe"
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="client_email">Email Address *</Label>
-                                    <Input
-                                        id="client_email"
-                                        type="email"
-                                        value={formData.client_email}
-                                        onChange={(e) => setFormData({ ...formData, client_email: e.target.value })}
-                                        placeholder="john@example.com"
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="client_phone">Phone Number *</Label>
-                                    <Input
-                                        id="client_phone"
-                                        value={formData.client_phone}
-                                        onChange={(e) => setFormData({ ...formData, client_phone: e.target.value })}
-                                        placeholder="+234 XXX XXX XXXX"
-                                    />
-                                </div>
-                            </div>
+                        <h3 className="text-lg font-semibold text-slate-800 mb-4">Select Visa Type</h3>
+                        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-4">
+                            <p className="text-sm text-slate-700">
+                                <span className="font-semibold">Current Exchange Rate:</span> ₦{exchangeRate}/£
+                            </p>
                         </div>
-
-                        <div className="pt-4 border-t">
-                            <h3 className="text-lg font-semibold text-slate-800 mb-4">Select Visa Type</h3>
-                            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-4">
-                                <p className="text-sm text-slate-700">
-                                    <span className="font-semibold">Current Exchange Rate:</span> ₦{exchangeRate}/£
-                                </p>
-                            </div>
-                            <div className="grid grid-cols-2 gap-4">
-                                <button
-                                    type="button"
-                                    onClick={() => setFormData({ ...formData, visa_type: 'student' })}
-                                    className={`flex flex-col items-center gap-3 p-6 rounded-lg border-2 transition-all ${
-                                        formData.visa_type === 'student'
-                                            ? 'border-blue-600 bg-blue-50 text-blue-700'
-                                            : 'border-slate-200 hover:border-slate-300'
-                                    }`}
-                                >
-                                    <GraduationCap className="w-12 h-12" />
-                                    <span className="font-semibold text-lg">Student Visa</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setFormData({ ...formData, visa_type: 'work' })}
-                                    className={`flex flex-col items-center gap-3 p-6 rounded-lg border-2 transition-all ${
-                                        formData.visa_type === 'work'
-                                            ? 'border-blue-600 bg-blue-50 text-blue-700'
-                                            : 'border-slate-200 hover:border-slate-300'
-                                    }`}
-                                >
-                                    <Briefcase className="w-12 h-12" />
-                                    <span className="font-semibold text-lg">Work Visa</span>
-                                </button>
-                            </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <button
+                                type="button"
+                                onClick={() => setFormData({ ...formData, visa_type: 'student' })}
+                                className={`flex flex-col items-center gap-3 p-6 rounded-lg border-2 transition-all ${
+                                    formData.visa_type === 'student'
+                                        ? 'border-blue-600 bg-blue-50 text-blue-700'
+                                        : 'border-slate-200 hover:border-slate-300'
+                                }`}
+                            >
+                                <GraduationCap className="w-12 h-12" />
+                                <span className="font-semibold text-lg">Student Visa</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setFormData({ ...formData, visa_type: 'work' })}
+                                className={`flex flex-col items-center gap-3 p-6 rounded-lg border-2 transition-all ${
+                                    formData.visa_type === 'work'
+                                        ? 'border-blue-600 bg-blue-50 text-blue-700'
+                                        : 'border-slate-200 hover:border-slate-300'
+                                }`}
+                            >
+                                <Briefcase className="w-12 h-12" />
+                                <span className="font-semibold text-lg">Work Visa</span>
+                            </button>
                         </div>
 
                         <Button
                             onClick={handleNext}
-                            disabled={!formData.client_name || !formData.client_email || !formData.client_phone || !formData.visa_type}
+                            disabled={!formData.visa_type}
                             className="w-full bg-blue-600 hover:bg-blue-700 py-6"
                         >
                             Continue
@@ -230,8 +194,60 @@ export default function MultiStepPOF({ exchangeRate, onComplete }) {
                     </div>
                 )}
 
-                {/* Step 2: Study Location (Student) or Custom Amount (Work) */}
-                {currentStep === 2 && formData.visa_type === 'student' && (
+                {/* Step 2: Personal Information */}
+                {currentStep === 2 && (
+                    <div className="space-y-6">
+                        <h3 className="text-lg font-semibold text-slate-800 mb-4">Personal Information</h3>
+                        <div className="space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="client_name">Full Name *</Label>
+                                <Input
+                                    id="client_name"
+                                    value={formData.client_name}
+                                    onChange={(e) => setFormData({ ...formData, client_name: e.target.value })}
+                                    placeholder="John Doe"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="client_email">Email Address *</Label>
+                                <Input
+                                    id="client_email"
+                                    type="email"
+                                    value={formData.client_email}
+                                    onChange={(e) => setFormData({ ...formData, client_email: e.target.value })}
+                                    placeholder="john@example.com"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="client_phone">Phone Number *</Label>
+                                <Input
+                                    id="client_phone"
+                                    value={formData.client_phone}
+                                    onChange={(e) => setFormData({ ...formData, client_phone: e.target.value })}
+                                    placeholder="+234 XXX XXX XXXX"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="flex gap-3">
+                            <Button onClick={handleBack} variant="outline" className="flex-1">
+                                <ArrowLeft className="w-4 h-4 mr-2" />
+                                Back
+                            </Button>
+                            <Button
+                                onClick={handleNext}
+                                disabled={!formData.client_name || !formData.client_email || !formData.client_phone}
+                                className="flex-1 bg-blue-600 hover:bg-blue-700"
+                            >
+                                Continue
+                                <ArrowRight className="w-4 h-4 ml-2" />
+                            </Button>
+                        </div>
+                    </div>
+                )}
+
+                {/* Step 3: Study Location (Student) or Custom Amount (Work) */}
+                {currentStep === 3 && formData.visa_type === 'student' && (
                     <div className="space-y-6">
                         <h3 className="text-lg font-semibold text-slate-800">Study Details</h3>
                         <div className="space-y-4">
@@ -296,7 +312,7 @@ export default function MultiStepPOF({ exchangeRate, onComplete }) {
                     </div>
                 )}
 
-                {currentStep === 2 && formData.visa_type === 'work' && (
+                {currentStep === 3 && formData.visa_type === 'work' && (
                     <div className="space-y-6">
                         <h3 className="text-lg font-semibold text-slate-800">Amount Needed</h3>
                         <div className="space-y-2">
@@ -334,8 +350,8 @@ export default function MultiStepPOF({ exchangeRate, onComplete }) {
                     </div>
                 )}
 
-                {/* Step 3: Financial Details (Student Only) */}
-                {currentStep === 3 && formData.visa_type === 'student' && (
+                {/* Step 4: Financial Details (Student Only) */}
+                {currentStep === 4 && formData.visa_type === 'student' && (
                     <div className="space-y-6">
                         <h3 className="text-lg font-semibold text-slate-800">Financial Details</h3>
                         <div className="space-y-4">
@@ -400,8 +416,8 @@ export default function MultiStepPOF({ exchangeRate, onComplete }) {
                     </div>
                 )}
 
-                {/* Step 4: POF Calculation */}
-                {currentStep === 4 && calculation && (
+                {/* Step 5: POF Calculation */}
+                {currentStep === 5 && calculation && (
                     <div className="space-y-6">
                         <h3 className="text-lg font-semibold text-slate-800">POF Calculation Summary</h3>
                         <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-6 space-y-3">
@@ -456,8 +472,8 @@ export default function MultiStepPOF({ exchangeRate, onComplete }) {
                     </div>
                 )}
 
-                {/* Step 5: Financial Breakdown */}
-                {currentStep === 5 && calculation && (
+                {/* Step 6: Financial Breakdown */}
+                {currentStep === 6 && calculation && (
                     <div className="space-y-6">
                         <h3 className="text-lg font-semibold text-slate-800">Detailed Breakdown</h3>
                         <div className="space-y-4">
@@ -533,8 +549,8 @@ export default function MultiStepPOF({ exchangeRate, onComplete }) {
                     </div>
                 )}
 
-                {/* Step 6: Upload Receipt */}
-                {currentStep === 6 && (
+                {/* Step 7: Upload Receipt */}
+                {currentStep === 7 && (
                     <div className="space-y-6">
                         <h3 className="text-lg font-semibold text-slate-800">Payment & Receipt Upload</h3>
                         
