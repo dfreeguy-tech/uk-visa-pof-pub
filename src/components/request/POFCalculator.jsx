@@ -218,7 +218,7 @@ export default function POFCalculator({ onCalculate, exchangeRate, isLoading }) 
                                         id="course_duration_months"
                                         type="number"
                                         min="1"
-                                        max="12"
+                                        max="36"
                                         value={formData.course_duration_months}
                                         onChange={(e) => setFormData({ ...formData, course_duration_months: e.target.value })}
                                         placeholder="e.g., 12"
