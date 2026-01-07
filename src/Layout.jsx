@@ -130,8 +130,11 @@ export default function Layout({ children, currentPageName }) {
                                 </ul>
                             </div>
                         </div>
-                        <div className="border-t border-slate-800 mt-6 pt-6 text-center text-slate-400 text-xs">
+                        <div className="border-t border-slate-800 mt-6 pt-6 text-center text-slate-400 text-xs space-y-2">
                             <p>&copy; {new Date().getFullYear()} Easy Route Travels</p>
+                            <Link to={createPageUrl('PrivacyPolicy')} className="hover:text-slate-300 transition-colors">
+                                Privacy Policy
+                            </Link>
                         </div>
                     </div>
                 </footer>
