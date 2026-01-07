@@ -20,24 +20,27 @@ export default function Layout({ children, currentPageName }) {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+            {/* Top Blue Bar */}
+            <div className="bg-blue-600 h-2"></div>
+            
             {/* Navigation */}
             <nav className="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
                 <div className="px-4">
-                    <div className="flex justify-between items-center h-16">
-                        <Link to={createPageUrl('Home')} className="flex items-center gap-2">
+                    <div className="flex justify-between items-center h-16 gap-2">
+                        <Link to={createPageUrl('Home')} className="flex items-center gap-2 flex-shrink-0">
                             <img 
                                 src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/69567f14bfe524d24795c459/14e6b830a_EasyRouteTravelsLogo-Copy.jpg"
                                 alt="Easy Route Travels"
-                                className="h-10 w-auto"
+                                className="h-8 sm:h-10 w-auto"
                             />
                         </Link>
 
-                        <div className="flex items-center gap-0.5">
+                        <div className="flex items-center gap-0.5 flex-shrink-0">
                             <Link to={createPageUrl('Home')}>
                                 <Button 
                                     variant={currentPageName === 'Home' ? 'default' : 'ghost'}
                                     size="sm"
-                                    className={currentPageName === 'Home' ? 'bg-blue-600' : ''}
+                                    className={`${currentPageName === 'Home' ? 'bg-blue-600' : ''} p-2`}
                                 >
                                     <Home className="w-4 h-4" />
                                 </Button>
@@ -46,7 +49,7 @@ export default function Layout({ children, currentPageName }) {
                                 <Button 
                                     variant={currentPageName === 'MyRequests' ? 'default' : 'ghost'}
                                     size="sm"
-                                    className={currentPageName === 'MyRequests' ? 'bg-blue-600' : ''}
+                                    className={`${currentPageName === 'MyRequests' ? 'bg-blue-600' : ''} p-2`}
                                 >
                                     <FileText className="w-4 h-4" />
                                 </Button>
@@ -57,7 +60,7 @@ export default function Layout({ children, currentPageName }) {
                                         <Button 
                                             variant={currentPageName === 'AdminDashboard' ? 'default' : 'ghost'}
                                             size="sm"
-                                            className={currentPageName === 'AdminDashboard' ? 'bg-blue-600' : ''}
+                                            className={`${currentPageName === 'AdminDashboard' ? 'bg-blue-600' : ''} p-2`}
                                         >
                                             <LayoutDashboard className="w-4 h-4" />
                                         </Button>
@@ -66,7 +69,7 @@ export default function Layout({ children, currentPageName }) {
                                         <Button 
                                             variant={currentPageName === 'Settings' ? 'default' : 'ghost'}
                                             size="sm"
-                                            className={currentPageName === 'Settings' ? 'bg-blue-600' : ''}
+                                            className={`${currentPageName === 'Settings' ? 'bg-blue-600' : ''} p-2`}
                                         >
                                             <Settings className="w-4 h-4" />
                                         </Button>
@@ -74,7 +77,7 @@ export default function Layout({ children, currentPageName }) {
                                 </>
                             )}
                             {user && (
-                                <Button variant="ghost" size="sm" onClick={handleLogout}>
+                                <Button variant="ghost" size="sm" onClick={handleLogout} className="p-2">
                                     <LogOut className="w-4 h-4" />
                                 </Button>
                             )}
