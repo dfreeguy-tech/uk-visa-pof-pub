@@ -75,6 +75,16 @@ export default function Layout({ children, currentPageName }) {
                                             <FileText className="w-4 h-4" />
                                         </Button>
                                     </Link>
+                                    <Link to={createPageUrl('AdminTimeSlots')}>
+                                        <Button 
+                                            variant={currentPageName === 'AdminTimeSlots' ? 'default' : 'ghost'}
+                                            size="sm"
+                                            className={`${currentPageName === 'AdminTimeSlots' ? 'bg-blue-600' : ''} p-2`}
+                                            title="Time Slots"
+                                        >
+                                            <Shield className="w-4 h-4" />
+                                        </Button>
+                                    </Link>
                                     <Link to={createPageUrl('Settings')}>
                                         <Button 
                                             variant={currentPageName === 'Settings' ? 'default' : 'ghost'}

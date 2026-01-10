@@ -35,6 +35,19 @@ export default function Consultation() {
 
     const createConsultationMutation = useMutation({
         mutationFn: async (data) => {
+            // Find and update the time slot
+            const slots = await base44.entities.AvailableTimeSlot.filter({ 
+                date: data.preferred_date,
+                time: data.preferred_time
+            });
+            
+            if (slots.length > 0) {
+                const slot = slots[0];
+                await base44.entities.AvailableTimeSlot.update(slot.id, {
+                    booked_count: (slot.booked_count || 0) + 1
+                });
+            }
+            
             const consultation = await base44.entities.Consultation.create(data);
             
             // Send confirmation email to user
@@ -55,6 +68,7 @@ export default function Consultation() {
         },
         onSuccess: () => {
             queryClient.invalidateQueries(['consultations']);
+            queryClient.invalidateQueries(['available-slots']);
             toast.success('Consultation booked successfully! Check your email for confirmation.');
             navigate(createPageUrl('Home'));
         },
@@ -164,7 +178,6 @@ export default function Consultation() {
                                         selectedDate={formData.preferred_date}
                                         selectedTime={formData.preferred_time}
                                         onTimeSelect={(time) => setFormData({ ...formData, preferred_time: time })}
-                                        bookedSlots={consultations || []}
                                     />
                                 )}
 

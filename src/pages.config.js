@@ -9,6 +9,7 @@ import POFHome from './pages/POFHome';
 import VisaApplication from './pages/VisaApplication';
 import Consultation from './pages/Consultation';
 import AdminConsultations from './pages/AdminConsultations';
+import AdminTimeSlots from './pages/AdminTimeSlots';
 import __Layout from './Layout.jsx';
 
 
@@ -24,6 +25,7 @@ export const PAGES = {
     "VisaApplication": VisaApplication,
     "Consultation": Consultation,
     "AdminConsultations": AdminConsultations,
+    "AdminTimeSlots": AdminTimeSlots,
 }
 
 export const pagesConfig = {
