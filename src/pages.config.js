@@ -10,6 +10,7 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import RequestDetails from './pages/RequestDetails';
 import Settings from './pages/Settings';
 import VisaApplication from './pages/VisaApplication';
+import TuitionPaymentService from './pages/TuitionPaymentService';
 import __Layout from './Layout.jsx';
 
 
@@ -26,6 +27,7 @@ export const PAGES = {
     "RequestDetails": RequestDetails,
     "Settings": Settings,
     "VisaApplication": VisaApplication,
+    "TuitionPaymentService": TuitionPaymentService,
 }
 
 export const pagesConfig = {

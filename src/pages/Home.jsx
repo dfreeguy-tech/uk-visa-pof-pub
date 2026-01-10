@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { FileText, Calendar, Plane, Clock } from 'lucide-react';
+import { FileText, Calendar, Plane, Banknote } from 'lucide-react';
 import { createPageUrl } from '../utils';
 
 export default function Home() {
@@ -36,13 +36,13 @@ export default function Home() {
       onClick: () => navigate(createPageUrl('Consultation'))
     },
     {
-      title: 'Coming Soon',
-      description: 'More exciting services coming your way',
-      icon: Clock,
-      color: 'from-slate-400 to-slate-500',
-      bgColor: 'bg-slate-50',
-      iconColor: 'text-slate-400',
-      onClick: null
+      title: 'Tuition Fee Payment',
+      description: 'Seamlessly pay tuition fees for UK & Canada. No hidden charges, best rates',
+      icon: Banknote,
+      color: 'from-emerald-600 to-teal-600',
+      bgColor: 'bg-emerald-50',
+      iconColor: 'text-emerald-600',
+      onClick: () => navigate(createPageUrl('TuitionPaymentService'))
     }
   ];
 
