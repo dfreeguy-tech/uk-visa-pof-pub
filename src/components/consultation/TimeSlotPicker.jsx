@@ -1,55 +1,75 @@
 import React from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
+import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Clock } from 'lucide-react';
+import { Clock, Loader2 } from 'lucide-react';
 
-export default function TimeSlotPicker({ selectedDate, selectedTime, onTimeSelect, bookedSlots = [] }) {
-    const timeSlots = [
-        '09:00 AM', '10:00 AM', '11:00 AM', '12:00 PM',
-        '01:00 PM', '02:00 PM', '03:00 PM', '04:00 PM', '05:00 PM'
-    ];
+export default function TimeSlotPicker({ selectedDate, selectedTime, onTimeSelect }) {
+    const { data: availableSlots, isLoading } = useQuery({
+        queryKey: ['available-slots', selectedDate],
+        queryFn: async () => {
+            const slots = await base44.entities.AvailableTimeSlot.filter({ date: selectedDate });
+            return slots.filter(slot => (slot.booked_count || 0) < slot.capacity);
+        },
+        enabled: !!selectedDate
+    });
 
-    const isSlotBooked = (time) => {
-        if (!selectedDate) return false;
-        return bookedSlots.some(slot => 
-            slot.preferred_date === selectedDate && 
-            slot.preferred_time === time &&
-            slot.status !== 'cancelled'
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center py-8">
+                <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
+            </div>
         );
-    };
+    }
+
+    if (!availableSlots || availableSlots.length === 0) {
+        return (
+            <div className="space-y-2">
+                <Label className="flex items-center gap-2">
+                    <Clock className="w-4 h-4" />
+                    Available Time Slots *
+                </Label>
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                    <p className="text-sm text-slate-700">
+                        No available time slots for this date. Please select another date or contact us.
+                    </p>
+                </div>
+            </div>
+        );
+    }
 
     return (
-        <div className="space-y-3">
-            <div className="flex items-center gap-2 text-sm text-slate-600">
+        <div className="space-y-2">
+            <Label className="flex items-center gap-2">
                 <Clock className="w-4 h-4" />
-                <span>Available time slots</span>
-            </div>
+                Available Time Slots *
+            </Label>
             <div className="grid grid-cols-3 gap-2">
-                {timeSlots.map((time) => {
-                    const isBooked = isSlotBooked(time);
-                    const isSelected = selectedTime === time;
+                {availableSlots.map((slot) => {
+                    const isSelected = selectedTime === slot.time;
+                    const slotsLeft = slot.capacity - (slot.booked_count || 0);
                     
                     return (
                         <Button
-                            key={time}
+                            key={slot.id}
                             type="button"
-                            variant={isSelected ? "default" : "outline"}
-                            onClick={() => !isBooked && onTimeSelect(time)}
-                            disabled={isBooked}
-                            className={`${
-                                isSelected 
-                                    ? 'bg-purple-600 hover:bg-purple-700' 
-                                    : isBooked 
-                                    ? 'opacity-40 cursor-not-allowed' 
-                                    : ''
-                            }`}
+                            variant={isSelected ? 'default' : 'outline'}
+                            onClick={() => onTimeSelect(slot.time)}
+                            className={`${isSelected ? 'bg-purple-600 hover:bg-purple-700' : ''} relative`}
                         >
-                            {time}
+                            <span>{slot.time}</span>
+                            {slotsLeft <= 2 && slotsLeft > 0 && (
+                                <span className="absolute -top-1 -right-1 bg-amber-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                                    {slotsLeft}
+                                </span>
+                            )}
                         </Button>
                     );
                 })}
             </div>
-            <p className="text-xs text-slate-500">
-                Gray slots are already booked. Select an available time.
+            <p className="text-xs text-slate-600">
+                Numbers show remaining slots available
             </p>
         </div>
     );
