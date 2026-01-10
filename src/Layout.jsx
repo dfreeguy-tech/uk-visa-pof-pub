@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
-import { Shield, Home, FileText, LayoutDashboard, Settings, LogOut } from 'lucide-react';
+import { Shield, Home, FileText, LayoutDashboard, Settings, LogOut, MessageCircle } from 'lucide-react';
 import { createPageUrl } from './utils';
 
 export default function Layout({ children, currentPageName }) {
@@ -54,6 +54,15 @@ export default function Layout({ children, currentPageName }) {
                                     <FileText className="w-4 h-4" />
                                 </Button>
                             </Link>
+                            <Link to={createPageUrl('Messages')}>
+                                <Button 
+                                    variant={currentPageName === 'Messages' ? 'default' : 'ghost'}
+                                    size="sm"
+                                    className={`${currentPageName === 'Messages' ? 'bg-blue-600' : ''} p-2`}
+                                >
+                                    <MessageCircle className="w-4 h-4" />
+                                </Button>
+                            </Link>
                             {isAdmin && (
                                 <>
                                     <Link to={createPageUrl('AdminDashboard')}>
@@ -83,6 +92,16 @@ export default function Layout({ children, currentPageName }) {
                                             title="Time Slots"
                                         >
                                             <Shield className="w-4 h-4" />
+                                        </Button>
+                                    </Link>
+                                    <Link to={createPageUrl('AdminMessages')}>
+                                        <Button 
+                                            variant={currentPageName === 'AdminMessages' ? 'default' : 'ghost'}
+                                            size="sm"
+                                            className={`${currentPageName === 'AdminMessages' ? 'bg-blue-600' : ''} p-2`}
+                                            title="Messages"
+                                        >
+                                            <MessageCircle className="w-4 h-4" />
                                         </Button>
                                     </Link>
                                     <Link to={createPageUrl('Settings')}>

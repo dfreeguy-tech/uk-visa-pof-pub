@@ -11,6 +11,8 @@ import RequestDetails from './pages/RequestDetails';
 import Settings from './pages/Settings';
 import VisaApplication from './pages/VisaApplication';
 import TuitionPaymentService from './pages/TuitionPaymentService';
+import Messages from './pages/Messages';
+import AdminMessages from './pages/AdminMessages';
 import __Layout from './Layout.jsx';
 
 
@@ -28,6 +30,8 @@ export const PAGES = {
     "Settings": Settings,
     "VisaApplication": VisaApplication,
     "TuitionPaymentService": TuitionPaymentService,
+    "Messages": Messages,
+    "AdminMessages": AdminMessages,
 }
 
 export const pagesConfig = {
