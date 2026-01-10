@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 export default function Settings() {
     const queryClient = useQueryClient();
     const [exchangeRate, setExchangeRate] = useState('');
+    const [tuitionExchangeRate, setTuitionExchangeRate] = useState('');
     const [accountBalance, setAccountBalance] = useState('');
 
     const { data: user } = useQuery({
@@ -24,9 +25,11 @@ export default function Settings() {
         queryFn: async () => {
             const settings = await base44.entities.Settings.list();
             const rate = settings.find(s => s.setting_key === 'exchange_rate');
+            const tuitionRate = settings.find(s => s.setting_key === 'tuition_exchange_rate');
             const balance = settings.find(s => s.setting_key === 'account_balance');
             
             if (rate) setExchangeRate(rate.setting_value);
+            if (tuitionRate) setTuitionExchangeRate(tuitionRate.setting_value);
             if (balance) {
                 setAccountBalance(balance.setting_value);
             } else {
@@ -43,6 +46,7 @@ export default function Settings() {
             const settings = await base44.entities.Settings.list();
             
             const rateSettings = settings.find(s => s.setting_key === 'exchange_rate');
+            const tuitionRateSettings = settings.find(s => s.setting_key === 'tuition_exchange_rate');
             const balanceSettings = settings.find(s => s.setting_key === 'account_balance');
             
             if (rateSettings) {
@@ -53,7 +57,19 @@ export default function Settings() {
                 await base44.entities.Settings.create({
                     setting_key: 'exchange_rate',
                     setting_value: exchangeRate,
-                    description: 'Current GBP to Naira exchange rate'
+                    description: 'POF GBP to Naira exchange rate'
+                });
+            }
+            
+            if (tuitionRateSettings) {
+                await base44.entities.Settings.update(tuitionRateSettings.id, {
+                    setting_value: tuitionExchangeRate
+                });
+            } else {
+                await base44.entities.Settings.create({
+                    setting_key: 'tuition_exchange_rate',
+                    setting_value: tuitionExchangeRate,
+                    description: 'Tuition payment exchange rate'
                 });
             }
             
@@ -112,7 +128,7 @@ export default function Settings() {
                         <CardContent className="pt-6">
                             <div className="space-y-4">
                                 <div>
-                                    <Label htmlFor="exchange_rate">GBP to Naira Exchange Rate</Label>
+                                    <Label htmlFor="exchange_rate">POF Exchange Rate (GBP to Naira)</Label>
                                     <Input
                                         id="exchange_rate"
                                         type="number"
@@ -123,7 +139,22 @@ export default function Settings() {
                                         className="mt-2"
                                     />
                                     <p className="text-sm text-slate-600 mt-2">
-                                        Current rate used for POF calculations. Update this regularly.
+                                        Rate used for POF calculations only. Update this regularly.
+                                    </p>
+                                </div>
+                                <div>
+                                    <Label htmlFor="tuition_exchange_rate">Tuition Payment Exchange Rate (GBP/CAD to Naira)</Label>
+                                    <Input
+                                        id="tuition_exchange_rate"
+                                        type="number"
+                                        step="0.01"
+                                        value={tuitionExchangeRate}
+                                        onChange={(e) => setTuitionExchangeRate(e.target.value)}
+                                        placeholder="e.g., 2150.00"
+                                        className="mt-2"
+                                    />
+                                    <p className="text-sm text-slate-600 mt-2">
+                                        Rate used for tuition fee conversions (works for both GBP and CAD).
                                     </p>
                                 </div>
                             </div>

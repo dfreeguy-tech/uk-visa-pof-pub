@@ -61,10 +61,54 @@ export default function FamilyDetailsStep({ formData, setFormData }) {
                     placeholder="Enter sponsor's full name"
                 />
             </div>
+
+            <div className="space-y-2">
+                <Label htmlFor="sponsor_visa_type" className="flex items-center gap-2">
+                    Sponsor's Visa Type *
+                    <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <HelpCircle className="w-4 h-4 text-slate-400 cursor-help" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p className="max-w-xs">Type of visa the sponsor currently holds (e.g., Work Visa, Student Visa, Permanent Resident, Citizen)</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                </Label>
+                <Input
+                    id="sponsor_visa_type"
+                    value={formData.sponsor_visa_type || ''}
+                    onChange={(e) => setFormData({ ...formData, sponsor_visa_type: e.target.value })}
+                    placeholder="e.g., Work Visa, Student Visa, PR, Citizen"
+                />
+            </div>
+
+            <div className="space-y-2">
+                <Label htmlFor="sponsor_visa_validity" className="flex items-center gap-2">
+                    Sponsor's Visa Validity *
+                    <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <HelpCircle className="w-4 h-4 text-slate-400 cursor-help" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p className="max-w-xs">Validity period or expiry date of sponsor's visa/status</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                </Label>
+                <Input
+                    id="sponsor_visa_validity"
+                    value={formData.sponsor_visa_validity || ''}
+                    onChange={(e) => setFormData({ ...formData, sponsor_visa_validity: e.target.value })}
+                    placeholder="e.g., Valid until Dec 2027"
+                />
+            </div>
             
             <div className="space-y-2">
                 <Label htmlFor="sponsor_details" className="flex items-center gap-2">
-                    Sponsor Details *
+                    Additional Sponsor Details
                     <TooltipProvider>
                         <Tooltip>
                             <TooltipTrigger asChild>
