@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import StatusUpdateModal from '../components/admin/StatusUpdateModal';
-import { Search, Settings as SettingsIcon, FileText, CheckCircle2, Clock, AlertCircle } from 'lucide-react';
+import { Search, Settings as SettingsIcon, FileText, CheckCircle2, Clock, AlertCircle, TrendingUp, Calendar, Users } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 
@@ -39,6 +39,12 @@ export default function AdminDashboard() {
         enabled: user?.role === 'admin'
     });
 
+    const { data: consultations } = useQuery({
+        queryKey: ['all-consultations'],
+        queryFn: () => base44.entities.Consultation.list('-created_date'),
+        enabled: user?.role === 'admin'
+    });
+
     const updateRequestMutation = useMutation({
         mutationFn: async ({ id, data }) => {
             return await base44.entities.ProofOfFundsRequest.update(id, data);
@@ -63,6 +69,27 @@ export default function AdminDashboard() {
         uploaded: requests?.filter(r => r.status === 'payment_uploaded').length || 0,
         completed: requests?.filter(r => r.status === 'completed').length || 0
     };
+
+    // Consultation KPIs
+    const now = new Date();
+    const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay()));
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const next48Hours = new Date(Date.now() + 48 * 60 * 60 * 1000);
+
+    const consultationKPIs = {
+        thisWeek: consultations?.filter(c => new Date(c.created_date) >= startOfWeek).length || 0,
+        thisMonth: consultations?.filter(c => new Date(c.created_date) >= startOfMonth).length || 0,
+        confirmed: consultations?.filter(c => c.status === 'confirmed').length || 0,
+        pending: consultations?.filter(c => c.status === 'pending').length || 0,
+        conversionRate: consultations?.length > 0 
+            ? ((consultations.filter(c => c.status === 'confirmed' || c.status === 'completed').length / consultations.length) * 100).toFixed(1)
+            : 0
+    };
+
+    const upcomingAppointments = consultations?.filter(c => {
+        const appointmentDate = new Date(c.preferred_date);
+        return appointmentDate >= new Date() && appointmentDate <= next48Hours && c.status === 'confirmed';
+    }).sort((a, b) => new Date(a.preferred_date) - new Date(b.preferred_date)) || [];
 
     const formatCurrency = (amount) => {
         return new Intl.NumberFormat('en-NG', {
@@ -93,6 +120,85 @@ export default function AdminDashboard() {
                     <h1 className="text-3xl font-bold text-slate-800 mb-2">Admin Dashboard</h1>
                     <p className="text-slate-600">Manage all proof of funds requests</p>
                 </div>
+
+                {/* Consultation KPIs */}
+                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <Card>
+                        <CardContent className="pt-6">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm text-slate-600 mb-1">Bookings This Week</p>
+                                    <p className="text-3xl font-bold text-indigo-600">{consultationKPIs.thisWeek}</p>
+                                </div>
+                                <Calendar className="w-10 h-10 text-indigo-600" />
+                            </div>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardContent className="pt-6">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm text-slate-600 mb-1">Bookings This Month</p>
+                                    <p className="text-3xl font-bold text-purple-600">{consultationKPIs.thisMonth}</p>
+                                </div>
+                                <Users className="w-10 h-10 text-purple-600" />
+                            </div>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardContent className="pt-6">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm text-slate-600 mb-1">Conversion Rate</p>
+                                    <p className="text-3xl font-bold text-green-600">{consultationKPIs.conversionRate}%</p>
+                                </div>
+                                <TrendingUp className="w-10 h-10 text-green-600" />
+                            </div>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardContent className="pt-6">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm text-slate-600 mb-1">Pending Bookings</p>
+                                    <p className="text-3xl font-bold text-amber-600">{consultationKPIs.pending}</p>
+                                </div>
+                                <Clock className="w-10 h-10 text-amber-600" />
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+
+                {/* Upcoming Appointments */}
+                {upcomingAppointments.length > 0 && (
+                    <Card className="mb-8 border-2 border-blue-200 bg-blue-50/30">
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2 text-blue-900">
+                                <Clock className="w-5 h-5" />
+                                Upcoming Appointments (Next 48 Hours)
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="space-y-3">
+                                {upcomingAppointments.map(apt => (
+                                    <div key={apt.id} className="flex items-center justify-between p-3 bg-white rounded-lg border border-blue-200">
+                                        <div className="flex-1">
+                                            <p className="font-semibold text-slate-800">{apt.client_name}</p>
+                                            <p className="text-sm text-slate-600">{apt.client_email} • {apt.client_phone}</p>
+                                            <p className="text-xs text-slate-500 mt-1 capitalize">{apt.consultation_type} consultation</p>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="font-semibold text-blue-600">
+                                                {format(new Date(apt.preferred_date), 'MMM d, yyyy')}
+                                            </p>
+                                            <p className="text-sm text-slate-600">{apt.preferred_time}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </CardContent>
+                    </Card>
+                )}
 
                 {/* Stats Grid */}
                 <div className="grid md:grid-cols-4 gap-6 mb-8">
