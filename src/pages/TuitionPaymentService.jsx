@@ -86,10 +86,10 @@ export default function TuitionPaymentService() {
             delete requestData.custom_school;
             return await base44.entities.TuitionPaymentRequest.create(requestData);
         },
-        onSuccess: () => {
+        onSuccess: (data) => {
             queryClient.invalidateQueries(['tuition-payments']);
-            toast.success('Request submitted successfully! Our team will contact you shortly.');
-            navigate(createPageUrl('Home'));
+            toast.success('Request submitted successfully!');
+            navigate(createPageUrl('TuitionPaymentConfirmation') + '?id=' + data.id);
         },
         onError: () => {
             toast.error('Failed to submit request');

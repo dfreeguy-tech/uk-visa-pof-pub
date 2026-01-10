@@ -28,6 +28,7 @@ export default function RequestDetails() {
     const urlParams = new URLSearchParams(window.location.search);
     const requestId = urlParams.get('id');
     const [uploadingReceipt, setUploadingReceipt] = useState(false);
+    const [showPaymentModal, setShowPaymentModal] = useState(false);
 
     const { data: request, isLoading } = useQuery({
         queryKey: ['request', requestId],
