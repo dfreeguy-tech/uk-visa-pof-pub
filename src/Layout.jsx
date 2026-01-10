@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
-import { Shield, Home, FileText, LayoutDashboard, Settings, LogOut } from 'lucide-react';
+import { Shield, Home, FileText, LayoutDashboard, Settings, LogOut, Gauge } from 'lucide-react';
 import { createPageUrl } from './utils';
 
 export default function Layout({ children, currentPageName }) {
@@ -43,6 +43,15 @@ export default function Layout({ children, currentPageName }) {
                                     className={`${currentPageName === 'Home' ? 'bg-blue-600' : ''} p-2`}
                                 >
                                     <Home className="w-4 h-4" />
+                                </Button>
+                            </Link>
+                            <Link to={createPageUrl('Dashboard')}>
+                                <Button 
+                                    variant={currentPageName === 'Dashboard' ? 'default' : 'ghost'}
+                                    size="sm"
+                                    className={`${currentPageName === 'Dashboard' ? 'bg-blue-600' : ''} p-2`}
+                                >
+                                    <Gauge className="w-4 h-4" />
                                 </Button>
                             </Link>
                             <Link to={createPageUrl('MyRequests')}>
