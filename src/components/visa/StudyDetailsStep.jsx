@@ -9,8 +9,32 @@ export default function StudyDetailsStep({ formData, setFormData, formatCurrency
     return (
         <div className="space-y-4">
             <div className="space-y-2">
+                <Label htmlFor="previous_study_info" className="flex items-center gap-2">
+                    Previous Study Information *
+                    <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Info className="w-4 h-4 text-slate-400" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p className="max-w-xs">Provide full details about your previous education, institutions attended, qualifications obtained</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                </Label>
+                <Textarea
+                    id="previous_study_info"
+                    value={formData.previous_study_info || ''}
+                    onChange={(e) => onChange({ previous_study_info: e.target.value })}
+                    placeholder="List all previous education (secondary school, university, etc.) with institutions, dates, and qualifications"
+                    className="h-32"
+                    required
+                />
+            </div>
+
+            <div className="space-y-2">
                 <Label htmlFor="qualification" className="flex items-center gap-2">
-                    Current Qualification *
+                    Current/Highest Qualification *
                     <TooltipProvider>
                         <Tooltip>
                             <TooltipTrigger asChild>

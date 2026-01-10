@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -43,6 +43,22 @@ const canadaSchools = [
 export default function TuitionPaymentService() {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+    const [exchangeRate, setExchangeRate] = useState(0);
+    
+    const { data: settings } = useQuery({
+        queryKey: ['tuition-settings'],
+        queryFn: async () => {
+            const settings = await base44.entities.Settings.filter({ setting_key: 'tuition_exchange_rate' });
+            return settings;
+        }
+    });
+
+    useEffect(() => {
+        if (settings && settings.length > 0) {
+            setExchangeRate(parseFloat(settings[0].setting_value) || 0);
+        }
+    }, [settings]);
+    
     const [formData, setFormData] = useState({
         client_name: '',
         client_email: '',
@@ -58,9 +74,14 @@ export default function TuitionPaymentService() {
 
     const createRequestMutation = useMutation({
         mutationFn: async (data) => {
+            const tuitionAmount = data.country === 'united_kingdom' ? data.tuition_amount_gbp : data.tuition_amount_cad;
+            const amountInNaira = tuitionAmount * exchangeRate;
+            
             const requestData = {
                 ...data,
-                school_name: data.school_name === 'Other (Enter Manually)' ? data.custom_school : data.school_name
+                school_name: data.school_name === 'Other (Enter Manually)' ? data.custom_school : data.school_name,
+                exchange_rate: exchangeRate,
+                amount_in_naira: amountInNaira
             };
             delete requestData.custom_school;
             return await base44.entities.TuitionPaymentRequest.create(requestData);
@@ -260,6 +281,14 @@ export default function TuitionPaymentService() {
                                                 placeholder="Enter tuition fee amount"
                                                 required
                                             />
+                                            {exchangeRate > 0 && (formData.tuition_amount_gbp || formData.tuition_amount_cad) && (
+                                                <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 mt-2">
+                                                    <p className="text-sm text-slate-700">
+                                                        <strong>Amount in Naira:</strong> ₦{((formData.country === 'united_kingdom' ? formData.tuition_amount_gbp : formData.tuition_amount_cad) * exchangeRate).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                                    </p>
+                                                    <p className="text-xs text-slate-600 mt-1">Exchange rate: {exchangeRate}</p>
+                                                </div>
+                                            )}
                                         </div>
                                     </>
                                 )}
