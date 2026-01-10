@@ -65,6 +65,16 @@ export default function Layout({ children, currentPageName }) {
                                             <LayoutDashboard className="w-4 h-4" />
                                         </Button>
                                     </Link>
+                                    <Link to={createPageUrl('AdminConsultations')}>
+                                        <Button 
+                                            variant={currentPageName === 'AdminConsultations' ? 'default' : 'ghost'}
+                                            size="sm"
+                                            className={`${currentPageName === 'AdminConsultations' ? 'bg-blue-600' : ''} p-2`}
+                                            title="Consultations"
+                                        >
+                                            <FileText className="w-4 h-4" />
+                                        </Button>
+                                    </Link>
                                     <Link to={createPageUrl('Settings')}>
                                         <Button 
                                             variant={currentPageName === 'Settings' ? 'default' : 'ghost'}

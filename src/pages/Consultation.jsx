@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,6 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ArrowLeft, Calendar as CalendarIcon, CheckCircle2 } from "lucide-react";
 import { createPageUrl } from '../utils';
 import { toast } from 'sonner';
+import TimeSlotPicker from '../components/consultation/TimeSlotPicker';
+import { format } from 'date-fns';
 
 export default function Consultation() {
     const navigate = useNavigate();
@@ -25,15 +27,39 @@ export default function Consultation() {
         message: ''
     });
 
+    // Fetch existing consultations to check booked slots
+    const { data: consultations } = useQuery({
+        queryKey: ['consultations'],
+        queryFn: () => base44.entities.Consultation.list()
+    });
+
     const createConsultationMutation = useMutation({
-        mutationFn: (data) => base44.entities.Consultation.create(data),
+        mutationFn: async (data) => {
+            const consultation = await base44.entities.Consultation.create(data);
+            
+            // Send confirmation email to user
+            await base44.integrations.Core.SendEmail({
+                to: data.client_email,
+                subject: 'Consultation Booking Received - Easy Route Travels',
+                body: `Dear ${data.client_name},\n\nThank you for booking a consultation with Easy Route Travels!\n\nYour booking details:\nDate: ${format(new Date(data.preferred_date), 'MMMM d, yyyy')}\nTime: ${data.preferred_time}\nType: ${data.consultation_type}\n\nWe have received your request and will confirm your appointment shortly via email or phone.\n\nIf you have any questions, feel free to contact us:\nEmail: info@easyroutetravels.com\nPhone: +2348135142834; +447881829706\n\nBest regards,\nEasy Route Travels Team`
+            });
+            
+            // Send notification to admin
+            await base44.integrations.Core.SendEmail({
+                to: 'info@easyroutetravels.com',
+                subject: 'New Consultation Booking',
+                body: `New consultation booking received!\n\nClient: ${data.client_name}\nEmail: ${data.client_email}\nPhone: ${data.client_phone}\nType: ${data.consultation_type}\nDate: ${format(new Date(data.preferred_date), 'MMMM d, yyyy')}\nTime: ${data.preferred_time}\n\nMessage: ${data.message || 'N/A'}\n\nPlease confirm this appointment in the admin panel.`
+            });
+            
+            return consultation;
+        },
         onSuccess: () => {
             queryClient.invalidateQueries(['consultations']);
-            toast.success('Consultation request submitted successfully! We will contact you soon.');
+            toast.success('Consultation booked successfully! Check your email for confirmation.');
             navigate(createPageUrl('Home'));
         },
         onError: () => {
-            toast.error('Failed to submit consultation request');
+            toast.error('Failed to book consultation');
         }
     });
 
@@ -42,10 +68,7 @@ export default function Consultation() {
         createConsultationMutation.mutate(formData);
     };
 
-    const timeSlots = [
-        '09:00 AM', '10:00 AM', '11:00 AM', '12:00 PM',
-        '01:00 PM', '02:00 PM', '03:00 PM', '04:00 PM', '05:00 PM'
-    ];
+
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 py-12">
@@ -124,36 +147,26 @@ export default function Consultation() {
                                     </Select>
                                 </div>
 
-                                <div className="grid md:grid-cols-2 gap-4">
-                                    <div className="space-y-2">
-                                        <Label htmlFor="preferred_date">Preferred Date *</Label>
-                                        <Input
-                                            id="preferred_date"
-                                            type="date"
-                                            value={formData.preferred_date}
-                                            onChange={(e) => setFormData({ ...formData, preferred_date: e.target.value })}
-                                            min={new Date().toISOString().split('T')[0]}
-                                            required
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="preferred_time">Preferred Time *</Label>
-                                        <Select
-                                            value={formData.preferred_time}
-                                            onValueChange={(value) => setFormData({ ...formData, preferred_time: value })}
-                                            required
-                                        >
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Select time" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {timeSlots.map((time) => (
-                                                    <SelectItem key={time} value={time}>{time}</SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="preferred_date">Preferred Date *</Label>
+                                    <Input
+                                        id="preferred_date"
+                                        type="date"
+                                        value={formData.preferred_date}
+                                        onChange={(e) => setFormData({ ...formData, preferred_date: e.target.value, preferred_time: '' })}
+                                        min={new Date().toISOString().split('T')[0]}
+                                        required
+                                    />
                                 </div>
+
+                                {formData.preferred_date && (
+                                    <TimeSlotPicker
+                                        selectedDate={formData.preferred_date}
+                                        selectedTime={formData.preferred_time}
+                                        onTimeSelect={(time) => setFormData({ ...formData, preferred_time: time })}
+                                        bookedSlots={consultations || []}
+                                    />
+                                )}
 
                                 <div className="space-y-2">
                                     <Label htmlFor="message">Additional Message (Optional)</Label>
