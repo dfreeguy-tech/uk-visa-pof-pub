@@ -1,125 +1,126 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Shield, TrendingUp, FileCheck, ArrowRight } from 'lucide-react';
+import { FileText, Calendar, Plane, Clock } from 'lucide-react';
 import { createPageUrl } from '../utils';
 
 export default function Home() {
   const navigate = useNavigate();
 
+  const services = [
+    {
+      title: 'Visas',
+      description: 'Apply for visa services to your destination',
+      icon: Plane,
+      color: 'from-blue-600 to-indigo-600',
+      bgColor: 'bg-blue-50',
+      iconColor: 'text-blue-600',
+      onClick: () => navigate(createPageUrl('VisaApplication'))
+    },
+    {
+      title: 'Proof of Funds (POF)',
+      description: 'Get professional POF service for your visa application',
+      icon: FileText,
+      color: 'from-green-600 to-emerald-600',
+      bgColor: 'bg-green-50',
+      iconColor: 'text-green-600',
+      onClick: () => navigate(createPageUrl('POFHome'))
+    },
+    {
+      title: 'Free Consultation',
+      description: 'Book a free consultation with our experts',
+      icon: Calendar,
+      color: 'from-purple-600 to-pink-600',
+      bgColor: 'bg-purple-50',
+      iconColor: 'text-purple-600',
+      onClick: () => navigate(createPageUrl('Consultation'))
+    },
+    {
+      title: 'Coming Soon',
+      description: 'More exciting services coming your way',
+      icon: Clock,
+      color: 'from-slate-400 to-slate-500',
+      bgColor: 'bg-slate-50',
+      iconColor: 'text-slate-400',
+      onClick: null
+    }
+  ];
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
-            {/* Hero Section */}
-            <div className="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
-                    <div className="text-center max-w-4xl mx-auto">
-                        <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full mb-6">
-                            <Shield className="w-4 h-4" />
-                            <span className="text-sm font-medium">Trusted by thousands of visa applicants</span>
-                        </div>
-                        <h1 className="text-4xl lg:text-6xl font-bold mb-6 leading-tight">
-                            UK Visa Proof of Funds
-                            <span className="block text-blue-300 mt-2">By Easy Route Travels</span>
-                        </h1>
-                        <p className="text-xl text-blue-100 mb-8 leading-relaxed">
-                            Professional proof of funds service for UK student and work visa applications
-                        </p>
-                        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                            <Button
-                            size="lg"
-                            onClick={() => navigate(createPageUrl('NewRequest'))}
-                            className="bg-white text-blue-900 hover:bg-blue-50 text-lg px-8 py-6">
+      {/* Hero Section */}
+      <div className="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+          <div className="text-center max-w-4xl mx-auto">
+            <img 
+              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/69567f14bfe524d24795c459/14e6b830a_EasyRouteTravelsLogo-Copy.jpg"
+              alt="Easy Route Travels"
+              className="h-20 w-auto mx-auto mb-6 brightness-0 invert"
+            />
+            <h1 className="text-4xl lg:text-6xl font-bold mb-6 leading-tight">
+              Easy Route Travels
+              <span className="block text-blue-300 mt-2 text-3xl lg:text-4xl">Your Gateway to Global Opportunities</span>
+            </h1>
+            <p className="text-xl text-blue-100 leading-relaxed">
+              Professional visa, travel, and consultation services
+            </p>
+          </div>
+        </div>
+      </div>
 
-                                Start Your Application
-                                <ArrowRight className="w-5 h-5 ml-2" />
-                            </Button>
-                            <Button
-                size="lg"
-                variant="outline"
-                onClick={() => navigate(createPageUrl('MyRequests'))} className="bg-background text-green-600 px-8 py-6 text-lg font-medium rounded-md inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border shadow-sm hover:text-accent-foreground h-10 border-white hover:bg-white/10">
+      {/* Services Grid */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <h2 className="text-3xl font-bold text-center mb-12 text-slate-800">Our Services</h2>
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {services.map((service, index) => {
+            const IconComponent = service.icon;
+            return (
+              <Card
+                key={index}
+                onClick={service.onClick}
+                className={`border-none shadow-xl transition-all duration-300 ${
+                  service.onClick 
+                    ? 'cursor-pointer hover:shadow-2xl hover:-translate-y-2' 
+                    : 'opacity-60 cursor-not-allowed'
+                }`}
+              >
+                <CardHeader>
+                  <div className={`w-16 h-16 ${service.bgColor} rounded-2xl flex items-center justify-center mb-4`}>
+                    <IconComponent className={`w-8 h-8 ${service.iconColor}`} />
+                  </div>
+                  <CardTitle className="text-xl">{service.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-slate-600">
+                    {service.description}
+                  </p>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      </div>
 
-
-                                Track My Application
-                            </Button>
-                        </div>
-                    </div>
-                </div>
+      {/* Why Choose Us */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-3xl p-8 lg:p-12 text-white">
+          <h2 className="text-3xl font-bold text-center mb-8">Why Choose Easy Route Travels?</h2>
+          <div className="grid md:grid-cols-3 gap-8 text-center">
+            <div>
+              <div className="text-4xl font-bold mb-2">1000+</div>
+              <p className="text-blue-100">Successful Applications</p>
             </div>
-
-            {/* Features Section */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-                <div className="grid md:grid-cols-3 gap-8 mb-16">
-                    <Card className="border-none shadow-xl">
-                        <CardHeader>
-                            <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-4">
-                                <TrendingUp className="w-6 h-6 text-blue-600" />
-                            </div>
-                            <CardTitle className="text-xl">Real-Time Calculations</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-slate-600">
-                                Instant POF calculations with current exchange rates and automatic buffer addition
-                            </p>
-                        </CardContent>
-                    </Card>
-
-                    <Card className="border-none shadow-xl">
-                        <CardHeader>
-                            <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mb-4">
-                                <Shield className="w-6 h-6 text-green-600" />
-                            </div>
-                            <CardTitle className="text-xl">Secure & Reliable</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-slate-600">
-                                Your financial information is protected with industry-standard security measures
-                            </p>
-                        </CardContent>
-                    </Card>
-
-                    <Card className="border-none shadow-xl">
-                        <CardHeader>
-                            <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mb-4">
-                                <FileCheck className="w-6 h-6 text-purple-600" />
-                            </div>
-                            <CardTitle className="text-xl">Fast Processing</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-slate-600">
-                                Quick turnaround time to ensure you meet your visa application deadlines
-                            </p>
-                        </CardContent>
-                    </Card>
-                </div>
-
-
-
-                {/* How It Works */}
-                <div className="mt-16 max-w-4xl mx-auto">
-                    <h2 className="text-3xl font-bold text-center mb-12 text-slate-800">
-                        How It Works
-                    </h2>
-                    <div className="space-y-6">
-                        {[
-            { step: 1, title: 'Submit Your Details', desc: 'Enter your tuition fees, deposit paid, and maintenance requirements' },
-            { step: 2, title: 'Get Instant Calculation', desc: 'View your POF amount in Naira with exchange rate and buffer applied' },
-            { step: 3, title: 'Upload Payment Receipt', desc: 'Make payment and upload your receipt for verification' },
-            { step: 4, title: 'Track Your Application', desc: 'Monitor your request status in real-time until completion' }].
-            map((item) =>
-            <div key={item.step} className="flex gap-6 items-start">
-                                <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-indigo-600 text-white rounded-xl flex items-center justify-center font-bold text-lg flex-shrink-0">
-                                    {item.step}
-                                </div>
-                                <div>
-                                    <h3 className="text-xl font-semibold text-slate-800 mb-2">{item.title}</h3>
-                                    <p className="text-slate-600">{item.desc}</p>
-                                </div>
-                            </div>
-            )}
-                    </div>
-                </div>
+            <div>
+              <div className="text-4xl font-bold mb-2">24/7</div>
+              <p className="text-blue-100">Customer Support</p>
             </div>
-        </div>);
-
+            <div>
+              <div className="text-4xl font-bold mb-2">100%</div>
+              <p className="text-blue-100">Trusted Service</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }

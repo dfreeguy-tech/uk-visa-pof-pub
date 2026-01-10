@@ -2,9 +2,12 @@ import AdminDashboard from './pages/AdminDashboard';
 import Home from './pages/Home';
 import MyRequests from './pages/MyRequests';
 import NewRequest from './pages/NewRequest';
+import PrivacyPolicy from './pages/PrivacyPolicy';
 import RequestDetails from './pages/RequestDetails';
 import Settings from './pages/Settings';
-import PrivacyPolicy from './pages/PrivacyPolicy';
+import POFHome from './pages/POFHome';
+import VisaApplication from './pages/VisaApplication';
+import Consultation from './pages/Consultation';
 import __Layout from './Layout.jsx';
 
 
@@ -13,9 +16,12 @@ export const PAGES = {
     "Home": Home,
     "MyRequests": MyRequests,
     "NewRequest": NewRequest,
+    "PrivacyPolicy": PrivacyPolicy,
     "RequestDetails": RequestDetails,
     "Settings": Settings,
-    "PrivacyPolicy": PrivacyPolicy,
+    "POFHome": POFHome,
+    "VisaApplication": VisaApplication,
+    "Consultation": Consultation,
 }
 
 export const pagesConfig = {
