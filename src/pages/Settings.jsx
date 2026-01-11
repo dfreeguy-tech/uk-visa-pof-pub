@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { AlertCircle, Save, Loader2, TrendingUp, Building2 } from 'lucide-react';
+import { AlertCircle, Save, Loader2, TrendingUp, Building2, CreditCard } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function Settings() {
@@ -14,6 +14,9 @@ export default function Settings() {
     const [exchangeRate, setExchangeRate] = useState('');
     const [tuitionExchangeRate, setTuitionExchangeRate] = useState('');
     const [accountBalance, setAccountBalance] = useState('');
+    const [monnifyApiKey, setMonnifyApiKey] = useState('');
+    const [monnifyContractCode, setMonnifyContractCode] = useState('');
+    const [monnifyTestMode, setMonnifyTestMode] = useState('true');
 
     const { data: user } = useQuery({
         queryKey: ['user'],
@@ -27,6 +30,9 @@ export default function Settings() {
             const rate = settings.find(s => s.setting_key === 'exchange_rate');
             const tuitionRate = settings.find(s => s.setting_key === 'tuition_exchange_rate');
             const balance = settings.find(s => s.setting_key === 'account_balance');
+            const apiKey = settings.find(s => s.setting_key === 'monnify_api_key');
+            const contractCode = settings.find(s => s.setting_key === 'monnify_contract_code');
+            const testMode = settings.find(s => s.setting_key === 'monnify_test_mode');
             
             if (rate) setExchangeRate(rate.setting_value);
             if (tuitionRate) setTuitionExchangeRate(tuitionRate.setting_value);
@@ -35,6 +41,9 @@ export default function Settings() {
             } else {
                 setAccountBalance('Parallex Bank');
             }
+            if (apiKey) setMonnifyApiKey(apiKey.setting_value);
+            if (contractCode) setMonnifyContractCode(contractCode.setting_value);
+            if (testMode) setMonnifyTestMode(testMode.setting_value);
             
             return settings;
         },
@@ -48,6 +57,9 @@ export default function Settings() {
             const rateSettings = settings.find(s => s.setting_key === 'exchange_rate');
             const tuitionRateSettings = settings.find(s => s.setting_key === 'tuition_exchange_rate');
             const balanceSettings = settings.find(s => s.setting_key === 'account_balance');
+            const apiKeySettings = settings.find(s => s.setting_key === 'monnify_api_key');
+            const contractCodeSettings = settings.find(s => s.setting_key === 'monnify_contract_code');
+            const testModeSettings = settings.find(s => s.setting_key === 'monnify_test_mode');
             
             if (rateSettings) {
                 await base44.entities.Settings.update(rateSettings.id, {
@@ -82,6 +94,43 @@ export default function Settings() {
                     setting_key: 'account_balance',
                     setting_value: accountBalance,
                     description: 'Company account balance information'
+                });
+            }
+
+            // Monnify settings
+            if (apiKeySettings) {
+                await base44.entities.Settings.update(apiKeySettings.id, {
+                    setting_value: monnifyApiKey
+                });
+            } else {
+                await base44.entities.Settings.create({
+                    setting_key: 'monnify_api_key',
+                    setting_value: monnifyApiKey,
+                    description: 'Monnify API Key'
+                });
+            }
+
+            if (contractCodeSettings) {
+                await base44.entities.Settings.update(contractCodeSettings.id, {
+                    setting_value: monnifyContractCode
+                });
+            } else {
+                await base44.entities.Settings.create({
+                    setting_key: 'monnify_contract_code',
+                    setting_value: monnifyContractCode,
+                    description: 'Monnify Contract Code'
+                });
+            }
+
+            if (testModeSettings) {
+                await base44.entities.Settings.update(testModeSettings.id, {
+                    setting_value: monnifyTestMode
+                });
+            } else {
+                await base44.entities.Settings.create({
+                    setting_key: 'monnify_test_mode',
+                    setting_value: monnifyTestMode,
+                    description: 'Monnify Test Mode'
                 });
             }
         },
@@ -195,6 +244,68 @@ export default function Settings() {
                                     />
                                     <p className="text-sm text-slate-600 mt-2">
                                         Enter the bank name to be displayed with the account details above.
+                                    </p>
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    {/* Monnify Payment Gateway */}
+                    <Card>
+                        <CardHeader className="bg-gradient-to-r from-purple-50 to-pink-50">
+                            <CardTitle className="flex items-center gap-2">
+                                <CreditCard className="w-5 h-5 text-purple-600" />
+                                Monnify Payment Gateway
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="pt-6">
+                            <div className="space-y-4">
+                                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-4">
+                                    <p className="text-sm text-slate-700">
+                                        <strong>Note:</strong> Get your Monnify API credentials from your Monnify dashboard. 
+                                        Keep these credentials secure and never share them.
+                                    </p>
+                                </div>
+                                <div>
+                                    <Label htmlFor="monnify_api_key">Monnify API Key</Label>
+                                    <Input
+                                        id="monnify_api_key"
+                                        type="password"
+                                        value={monnifyApiKey}
+                                        onChange={(e) => setMonnifyApiKey(e.target.value)}
+                                        placeholder="e.g., MK_PROD_XXXXXXXXXX"
+                                        className="mt-2"
+                                    />
+                                    <p className="text-sm text-slate-600 mt-2">
+                                        Your Monnify API public key
+                                    </p>
+                                </div>
+                                <div>
+                                    <Label htmlFor="monnify_contract_code">Monnify Contract Code</Label>
+                                    <Input
+                                        id="monnify_contract_code"
+                                        value={monnifyContractCode}
+                                        onChange={(e) => setMonnifyContractCode(e.target.value)}
+                                        placeholder="e.g., 1234567890"
+                                        className="mt-2"
+                                    />
+                                    <p className="text-sm text-slate-600 mt-2">
+                                        Your Monnify contract code
+                                    </p>
+                                </div>
+                                <div>
+                                    <Label htmlFor="monnify_test_mode">Test Mode</Label>
+                                    <select
+                                        id="monnify_test_mode"
+                                        value={monnifyTestMode}
+                                        onChange={(e) => setMonnifyTestMode(e.target.value)}
+                                        className="mt-2 w-full h-9 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
+                                    >
+                                        <option value="true">Enabled (Test Mode)</option>
+                                        <option value="false">Disabled (Production Mode)</option>
+                                    </select>
+                                    <p className="text-sm text-slate-600 mt-2">
+                                        Enable test mode for development. Disable for live payments.
                                     </p>
                                 </div>
                             </div>

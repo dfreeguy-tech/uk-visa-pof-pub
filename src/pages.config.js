@@ -13,9 +13,10 @@ import POFHome from './pages/POFHome';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import RequestDetails from './pages/RequestDetails';
 import Settings from './pages/Settings';
+import TuitionPaymentConfirmation from './pages/TuitionPaymentConfirmation';
 import TuitionPaymentService from './pages/TuitionPaymentService';
 import VisaApplication from './pages/VisaApplication';
-import TuitionPaymentConfirmation from './pages/TuitionPaymentConfirmation';
+import AdminPayments from './pages/AdminPayments';
 import __Layout from './Layout.jsx';
 
 
@@ -35,9 +36,10 @@ export const PAGES = {
     "PrivacyPolicy": PrivacyPolicy,
     "RequestDetails": RequestDetails,
     "Settings": Settings,
+    "TuitionPaymentConfirmation": TuitionPaymentConfirmation,
     "TuitionPaymentService": TuitionPaymentService,
     "VisaApplication": VisaApplication,
-    "TuitionPaymentConfirmation": TuitionPaymentConfirmation,
+    "AdminPayments": AdminPayments,
 }
 
 export const pagesConfig = {

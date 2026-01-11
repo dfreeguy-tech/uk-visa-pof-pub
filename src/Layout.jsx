@@ -113,6 +113,16 @@ export default function Layout({ children, currentPageName }) {
                                             <MessageSquare className="w-4 h-4" />
                                         </Button>
                                         </Link>
+                                        <Link to={createPageUrl('AdminPayments')}>
+                                        <Button 
+                                            variant={currentPageName === 'AdminPayments' ? 'default' : 'ghost'}
+                                            size="sm"
+                                            className={`${currentPageName === 'AdminPayments' ? 'bg-blue-600' : ''} p-2`}
+                                            title="Payments"
+                                        >
+                                            <Shield className="w-4 h-4" />
+                                        </Button>
+                                        </Link>
                                         <Link to={createPageUrl('Settings')}>
                                         <Button 
                                             variant={currentPageName === 'Settings' ? 'default' : 'ghost'}
@@ -121,7 +131,7 @@ export default function Layout({ children, currentPageName }) {
                                         >
                                             <Settings className="w-4 h-4" />
                                         </Button>
-                                    </Link>
+                                        </Link>
                                 </>
                             )}
                             {user && (
