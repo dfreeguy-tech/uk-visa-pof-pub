@@ -8,10 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Upload, CheckCircle2, FileText, Loader2, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Upload, CheckCircle2, FileText, Loader2, ExternalLink, CreditCard } from 'lucide-react';
 import { createPageUrl } from '../utils';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
+import MonnifyPayment from '../components/payment/MonnifyPayment';
 
 const statusConfig = {
     draft: { label: 'Draft', color: 'bg-gray-100 text-gray-700 border-gray-300' },
@@ -29,6 +30,11 @@ export default function RequestDetails() {
     const requestId = urlParams.get('id');
     const [uploadingReceipt, setUploadingReceipt] = useState(false);
     const [showPaymentModal, setShowPaymentModal] = useState(false);
+
+    const { data: user } = useQuery({
+        queryKey: ['user'],
+        queryFn: () => base44.auth.me()
+    });
 
     const { data: request, isLoading } = useQuery({
         queryKey: ['request', requestId],
@@ -226,8 +232,42 @@ export default function RequestDetails() {
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-6">
+                                {!showPaymentModal ? (
+                                    <>
+                                        <Button
+                                            onClick={() => setShowPaymentModal(true)}
+                                            className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 py-6 text-lg"
+                                        >
+                                            <CreditCard className="w-5 h-5 mr-2" />
+                                            Pay Now with Monnify (₦{(request.final_pof_naira * 0.02).toLocaleString('en-NG')})
+                                        </Button>
+
+                                        <div className="relative">
+                                            <div className="absolute inset-0 flex items-center">
+                                                <div className="w-full border-t border-slate-300"></div>
+                                            </div>
+                                            <div className="relative flex justify-center text-sm">
+                                                <span className="px-2 bg-blue-50/50 text-slate-500">Or pay via bank transfer</span>
+                                            </div>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <MonnifyPayment
+                                        amount={request.final_pof_naira * 0.02}
+                                        paymentType="pof"
+                                        relatedRequestId={request.id}
+                                        userEmail={user?.email}
+                                        userName={user?.full_name}
+                                        onSuccess={() => {
+                                            setShowPaymentModal(false);
+                                            queryClient.invalidateQueries(['request', requestId]);
+                                        }}
+                                        onClose={() => setShowPaymentModal(false)}
+                                    />
+                                )}
+
                                 <div className="bg-white rounded-lg p-6 border-2 border-blue-200">
-                                    <h4 className="font-semibold text-slate-800 mb-4">Company Account Details</h4>
+                                    <h4 className="font-semibold text-slate-800 mb-4">Bank Transfer Details</h4>
                                     <div className="bg-slate-50 p-4 rounded-lg space-y-2">
                                         <div className="flex justify-between py-2 border-b">
                                             <span className="text-slate-600 font-medium">Account Number:</span>
@@ -250,12 +290,12 @@ export default function RequestDetails() {
                                             </p>
                                         </div>
                                         <p className="text-sm text-slate-600">
-                                            Transfer the service fee amount above to the account
+                                            Transfer the service fee amount above to the account (if paying via bank transfer)
                                         </p>
-                                    </div>
-                                </div>
+                                        </div>
+                                        </div>
 
-                                <div className="space-y-3">
+                                        <div className="space-y-3">
                                     <Label htmlFor="receipt" className="text-base font-semibold">
                                         Upload Payment Receipt
                                     </Label>
