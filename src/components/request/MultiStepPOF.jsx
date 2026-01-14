@@ -41,8 +41,9 @@ export default function MultiStepPOF({ exchangeRate, onComplete }) {
             // Calculate dependent maintenance if student_dependent
             let dependentMaintenance = 0;
             if (formData.visa_type === 'student_dependent') {
-                const spouseMaintenance = formData.has_spouse ? (680 * maxMonths) : 0;
-                const childrenMaintenance = (formData.number_of_children || 0) * (680 * maxMonths);
+                const dependentRate = formData.study_location === 'london' ? 845 : 680;
+                const spouseMaintenance = formData.has_spouse ? (dependentRate * maxMonths) : 0;
+                const childrenMaintenance = (formData.number_of_children || 0) * (dependentRate * maxMonths);
                 dependentMaintenance = spouseMaintenance + childrenMaintenance;
             }
             
@@ -94,7 +95,7 @@ export default function MultiStepPOF({ exchangeRate, onComplete }) {
         } else if (currentStep === 3 && formData.visa_type === 'work') {
             const calc = calculatePOF();
             setCalculation(calc);
-            setCurrentStep(5);
+            setCurrentStep(6);
         } else if (currentStep === 4 && formData.visa_type === 'student_dependent') {
             setCurrentStep(5);
         } else if (currentStep === 4 && formData.visa_type === 'student') {
@@ -264,6 +265,9 @@ export default function MultiStepPOF({ exchangeRate, onComplete }) {
                                     onChange={(e) => setFormData({ ...formData, client_email: e.target.value })}
                                     placeholder="john@example.com"
                                 />
+                                {formData.client_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.client_email) && (
+                                    <p className="text-xs text-red-600">Please enter a valid email address</p>
+                                )}
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="client_phone">Phone Number *</Label>
@@ -273,6 +277,9 @@ export default function MultiStepPOF({ exchangeRate, onComplete }) {
                                     onChange={(e) => setFormData({ ...formData, client_phone: e.target.value })}
                                     placeholder="+234 XXX XXX XXXX"
                                 />
+                                {formData.client_phone && !/^[\d\s\+\-\(\)]+$/.test(formData.client_phone) && (
+                                    <p className="text-xs text-red-600">Please enter a valid phone number</p>
+                                )}
                             </div>
                         </div>
 
@@ -283,7 +290,13 @@ export default function MultiStepPOF({ exchangeRate, onComplete }) {
                             </Button>
                             <Button
                                 onClick={handleNext}
-                                disabled={!formData.client_name || !formData.client_email || !formData.client_phone}
+                                disabled={
+                                    !formData.client_name || 
+                                    !formData.client_email || 
+                                    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.client_email) ||
+                                    !formData.client_phone ||
+                                    !/^[\d\s\+\-\(\)]+$/.test(formData.client_phone)
+                                }
                                 className="flex-1 bg-blue-600 hover:bg-blue-700"
                             >
                                 Continue
@@ -404,7 +417,7 @@ export default function MultiStepPOF({ exchangeRate, onComplete }) {
                         <div className="space-y-4">
                             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                                 <p className="text-sm text-slate-700 mb-2">
-                                    <strong>Note:</strong> Dependent maintenance is £680/month for each dependent (spouse or child)
+                                    <strong>Note:</strong> Dependent maintenance is £{formData.study_location === 'london' ? '845' : '680'}/month for each dependent (spouse or child)
                                 </p>
                             </div>
 
@@ -529,7 +542,7 @@ export default function MultiStepPOF({ exchangeRate, onComplete }) {
                                         disabled
                                     />
                                     <p className="text-xs text-slate-600">
-                                        £680/month × {Math.min(parseFloat(formData.course_duration_months) || 0, 9)} months × {(formData.has_spouse ? 1 : 0) + (formData.number_of_children || 0)} dependents
+                                        £{formData.study_location === 'london' ? '845' : '680'}/month × {Math.min(parseFloat(formData.course_duration_months) || 0, 9)} months × {(formData.has_spouse ? 1 : 0) + (formData.number_of_children || 0)} dependents
                                     </p>
                                 </div>
                             )}
