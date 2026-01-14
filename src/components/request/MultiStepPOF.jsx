@@ -275,10 +275,11 @@ export default function MultiStepPOF({ exchangeRate, onComplete }) {
                                     id="client_phone"
                                     value={formData.client_phone}
                                     onChange={(e) => setFormData({ ...formData, client_phone: e.target.value })}
-                                    placeholder="+234 XXX XXX XXXX"
+                                    placeholder="08135142834"
+                                    maxLength="11"
                                 />
-                                {formData.client_phone && !/^[\d\s\+\-\(\)]+$/.test(formData.client_phone) && (
-                                    <p className="text-xs text-red-600">Please enter a valid phone number</p>
+                                {formData.client_phone && !/^0\d{10}$/.test(formData.client_phone) && (
+                                    <p className="text-xs text-red-600">Phone must be 11 digits starting with 0</p>
                                 )}
                             </div>
                         </div>
@@ -295,7 +296,7 @@ export default function MultiStepPOF({ exchangeRate, onComplete }) {
                                     !formData.client_email || 
                                     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.client_email) ||
                                     !formData.client_phone ||
-                                    !/^[\d\s\+\-\(\)]+$/.test(formData.client_phone)
+                                    !/^0\d{10}$/.test(formData.client_phone)
                                 }
                                 className="flex-1 bg-blue-600 hover:bg-blue-700"
                             >
