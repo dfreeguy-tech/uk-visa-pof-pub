@@ -1,6 +1,7 @@
 import AdminConsultations from './pages/AdminConsultations';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminMessages from './pages/AdminMessages';
+import AdminPayments from './pages/AdminPayments';
 import AdminTimeSlots from './pages/AdminTimeSlots';
 import Consultation from './pages/Consultation';
 import ConversationView from './pages/ConversationView';
@@ -16,7 +17,6 @@ import Settings from './pages/Settings';
 import TuitionPaymentConfirmation from './pages/TuitionPaymentConfirmation';
 import TuitionPaymentService from './pages/TuitionPaymentService';
 import VisaApplication from './pages/VisaApplication';
-import AdminPayments from './pages/AdminPayments';
 import __Layout from './Layout.jsx';
 
 
@@ -24,6 +24,7 @@ export const PAGES = {
     "AdminConsultations": AdminConsultations,
     "AdminDashboard": AdminDashboard,
     "AdminMessages": AdminMessages,
+    "AdminPayments": AdminPayments,
     "AdminTimeSlots": AdminTimeSlots,
     "Consultation": Consultation,
     "ConversationView": ConversationView,
@@ -39,7 +40,6 @@ export const PAGES = {
     "TuitionPaymentConfirmation": TuitionPaymentConfirmation,
     "TuitionPaymentService": TuitionPaymentService,
     "VisaApplication": VisaApplication,
-    "AdminPayments": AdminPayments,
 }
 
 export const pagesConfig = {

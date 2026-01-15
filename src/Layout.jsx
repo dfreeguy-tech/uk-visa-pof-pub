@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { Shield, Home, FileText, LayoutDashboard, Settings, LogOut, Gauge, MessageSquare } from 'lucide-react';
 import { createPageUrl } from './utils';
+import NotificationBell from './components/notifications/NotificationBell';
 
 export default function Layout({ children, currentPageName }) {
     const { data: user } = useQuery({
@@ -70,9 +71,10 @@ export default function Layout({ children, currentPageName }) {
                                     className={`${currentPageName === 'Messages' ? 'bg-blue-600' : ''} p-2`}
                                 >
                                     <MessageSquare className="w-4 h-4" />
-                                </Button>
-                            </Link>
-                            {isAdmin && (
+                                        </Button>
+                                    </Link>
+                                    {user && <NotificationBell userEmail={user.email} />}
+                                    {isAdmin && (
                                 <>
                                     <Link to={createPageUrl('AdminDashboard')}>
                                         <Button 
