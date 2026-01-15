@@ -47,12 +47,48 @@ export default function AdminDashboard() {
 
     const updateRequestMutation = useMutation({
         mutationFn: async ({ id, data }) => {
-            return await base44.entities.ProofOfFundsRequest.update(id, data);
+            const request = await base44.entities.ProofOfFundsRequest.update(id, data);
+            
+            // Create notification and send email if status changed
+            const statusMessages = {
+                payment_pending: { title: 'Payment Required', message: 'Your POF request is awaiting payment.' },
+                payment_uploaded: { title: 'Payment Received', message: 'We have received your payment receipt and will verify it shortly.' },
+                processing: { title: 'Request Processing', message: 'Your POF request is now being processed by our team.' },
+                completed: { title: 'Request Completed', message: 'Great news! Your POF request has been completed successfully.' },
+                rejected: { title: 'Request Rejected', message: 'Unfortunately, your POF request has been rejected. Please check admin notes for details.' }
+            };
+            
+            if (data.status && statusMessages[data.status]) {
+                await base44.entities.Notification.create({
+                    user_email: request.client_email,
+                    title: statusMessages[data.status].title,
+                    message: statusMessages[data.status].message,
+                    type: 'pof_status',
+                    related_request_id: id,
+                    is_read: false
+                });
+                
+                // Send email notification
+                await base44.integrations.Core.SendEmail({
+                    to: request.client_email,
+                    subject: `POF Request Update: ${statusMessages[data.status].title}`,
+                    body: `
+                        <h2>Hello ${request.client_name},</h2>
+                        <p>${statusMessages[data.status].message}</p>
+                        <p><strong>Request ID:</strong> ${id.slice(0, 8)}...</p>
+                        ${data.admin_notes ? `<p><strong>Admin Notes:</strong> ${data.admin_notes}</p>` : ''}
+                        <p>You can view your request details by logging into your account.</p>
+                        <p>Best regards,<br/>Easy Route Travels Team</p>
+                    `
+                });
+            }
+            
+            return request;
         },
         onSuccess: () => {
             queryClient.invalidateQueries(['all-requests']);
             setShowUpdateModal(false);
-            toast.success('Request updated successfully!');
+            toast.success('Request updated and user notified!');
         }
     });
 

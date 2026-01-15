@@ -84,11 +84,33 @@ export default function MonnifyPayment({
                     metadata: JSON.stringify(response)
                 });
 
-                // Update related request status
+                // Update related request status and create notification
                 if (paymentType === 'pof') {
                     await base44.entities.ProofOfFundsRequest.update(relatedRequestId, {
                         status: 'payment_uploaded',
                         payment_marked_at: new Date().toISOString()
+                    });
+                    
+                    // Create notification
+                    await base44.entities.Notification.create({
+                        user_email: userEmail,
+                        title: 'Payment Received',
+                        message: 'Your payment has been received successfully. We will process your POF request shortly.',
+                        type: 'payment_received',
+                        related_request_id: relatedRequestId,
+                        is_read: false
+                    });
+                    
+                    // Send email
+                    await base44.integrations.Core.SendEmail({
+                        to: userEmail,
+                        subject: 'Payment Received - POF Request',
+                        body: `
+                            <h2>Hello ${userName},</h2>
+                            <p>We have successfully received your payment of ₦${amount.toLocaleString()}.</p>
+                            <p>Your POF request is now being processed. We'll notify you of any updates.</p>
+                            <p>Best regards,<br/>Easy Route Travels Team</p>
+                        `
                     });
                 } else if (paymentType === 'tuition') {
                     await base44.entities.TuitionPaymentRequest.update(relatedRequestId, {
