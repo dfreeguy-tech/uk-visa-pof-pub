@@ -8,9 +8,11 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import StatusUpdateModal from '../components/admin/StatusUpdateModal';
-import { Search, Settings as SettingsIcon, FileText, CheckCircle2, Clock, AlertCircle, TrendingUp, Calendar, Users } from 'lucide-react';
-import { format } from 'date-fns';
+import BulkUpdateModal from '../components/admin/BulkUpdateModal';
+import { Search, Settings as SettingsIcon, FileText, CheckCircle2, Clock, AlertCircle, TrendingUp, Calendar, Users, CheckSquare, Square } from 'lucide-react';
+import { format, differenceInDays } from 'date-fns';
 import { toast } from 'sonner';
+import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 const statusConfig = {
     draft: { label: 'Draft', color: 'bg-gray-100 text-gray-700 border-gray-300' },
@@ -25,8 +27,11 @@ export default function AdminDashboard() {
     const queryClient = useQueryClient();
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
+    const [visaTypeFilter, setVisaTypeFilter] = useState('all');
     const [selectedRequest, setSelectedRequest] = useState(null);
     const [showUpdateModal, setShowUpdateModal] = useState(false);
+    const [selectedRequests, setSelectedRequests] = useState([]);
+    const [showBulkUpdate, setShowBulkUpdate] = useState(false);
 
     const { data: user } = useQuery({
         queryKey: ['user'],
@@ -96,15 +101,82 @@ export default function AdminDashboard() {
         const matchesSearch = req.client_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                             req.client_email?.toLowerCase().includes(searchTerm.toLowerCase());
         const matchesStatus = statusFilter === 'all' || req.status === statusFilter;
-        return matchesSearch && matchesStatus;
+        const matchesVisaType = visaTypeFilter === 'all' || req.visa_type === visaTypeFilter;
+        return matchesSearch && matchesStatus && matchesVisaType;
     }) || [];
 
     const stats = {
         total: requests?.length || 0,
         pending: requests?.filter(r => r.status === 'payment_pending').length || 0,
         uploaded: requests?.filter(r => r.status === 'payment_uploaded').length || 0,
-        completed: requests?.filter(r => r.status === 'completed').length || 0
+        completed: requests?.filter(r => r.status === 'completed').length || 0,
+        rejected: requests?.filter(r => r.status === 'rejected').length || 0,
+        processing: requests?.filter(r => r.status === 'processing').length || 0
     };
+
+    // Analytics data
+    const visaTypeDistribution = requests?.reduce((acc, req) => {
+        const type = req.visa_type || 'unknown';
+        acc[type] = (acc[type] || 0) + 1;
+        return acc;
+    }, {}) || {};
+
+    const pieData = Object.entries(visaTypeDistribution).map(([name, value]) => ({
+        name: name.replace('_', ' + ').toUpperCase(),
+        value
+    }));
+
+    const COLORS = ['#3b82f6', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b'];
+
+    // Request volume by month (last 6 months)
+    const volumeData = [];
+    for (let i = 5; i >= 0; i--) {
+        const date = new Date();
+        date.setMonth(date.getMonth() - i);
+        const monthStart = new Date(date.getFullYear(), date.getMonth(), 1);
+        const monthEnd = new Date(date.getFullYear(), date.getMonth() + 1, 0);
+        
+        const count = requests?.filter(r => {
+            const created = new Date(r.created_date);
+            return created >= monthStart && created <= monthEnd;
+        }).length || 0;
+        
+        volumeData.push({
+            month: format(monthStart, 'MMM yyyy'),
+            requests: count
+        });
+    }
+
+    // Processing times (average days from created to completed)
+    const completedRequests = requests?.filter(r => r.status === 'completed') || [];
+    const avgProcessingTime = completedRequests.length > 0
+        ? Math.round(completedRequests.reduce((sum, req) => {
+            const created = new Date(req.created_date);
+            const updated = new Date(req.updated_date);
+            return sum + differenceInDays(updated, created);
+        }, 0) / completedRequests.length)
+        : 0;
+
+    // Success vs Rejection rate
+    const successRejectionData = [
+        { name: 'Completed', value: stats.completed, color: '#10b981' },
+        { name: 'Rejected', value: stats.rejected, color: '#ef4444' },
+        { name: 'In Progress', value: stats.pending + stats.uploaded + stats.processing, color: '#f59e0b' }
+    ];
+
+    const bulkUpdateMutation = useMutation({
+        mutationFn: async ({ status, notes }) => {
+            const promises = selectedRequests.map(id => 
+                updateRequestMutation.mutateAsync({ id, data: { status, admin_notes: notes } })
+            );
+            await Promise.all(promises);
+        },
+        onSuccess: () => {
+            setSelectedRequests([]);
+            setShowBulkUpdate(false);
+            toast.success('Bulk update completed!');
+        }
+    });
 
     // Consultation KPIs
     const now = new Date();
@@ -284,30 +356,156 @@ export default function AdminDashboard() {
                     </Card>
                 </div>
 
+                {/* Analytics Charts */}
+                <div className="grid lg:grid-cols-2 gap-6 mb-8">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Request Volume Trend</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <ResponsiveContainer width="100%" height={250}>
+                                <LineChart data={volumeData}>
+                                    <CartesianGrid strokeDasharray="3 3" />
+                                    <XAxis dataKey="month" />
+                                    <YAxis />
+                                    <Tooltip />
+                                    <Legend />
+                                    <Line type="monotone" dataKey="requests" stroke="#3b82f6" strokeWidth={2} />
+                                </LineChart>
+                            </ResponsiveContainer>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Visa Type Distribution</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <ResponsiveContainer width="100%" height={250}>
+                                <PieChart>
+                                    <Pie
+                                        data={pieData}
+                                        cx="50%"
+                                        cy="50%"
+                                        labelLine={false}
+                                        label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                                        outerRadius={80}
+                                        fill="#8884d8"
+                                        dataKey="value"
+                                    >
+                                        {pieData.map((entry, index) => (
+                                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                        ))}
+                                    </Pie>
+                                    <Tooltip />
+                                </PieChart>
+                            </ResponsiveContainer>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Success vs Rejection Rate</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <ResponsiveContainer width="100%" height={250}>
+                                <BarChart data={successRejectionData}>
+                                    <CartesianGrid strokeDasharray="3 3" />
+                                    <XAxis dataKey="name" />
+                                    <YAxis />
+                                    <Tooltip />
+                                    <Bar dataKey="value" fill="#3b82f6">
+                                        {successRejectionData.map((entry, index) => (
+                                            <Cell key={`cell-${index}`} fill={entry.color} />
+                                        ))}
+                                    </Bar>
+                                </BarChart>
+                            </ResponsiveContainer>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Key Metrics</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="space-y-4">
+                                <div className="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                                    <span className="text-sm font-medium text-slate-700">Avg Processing Time</span>
+                                    <span className="text-2xl font-bold text-blue-600">{avgProcessingTime} days</span>
+                                </div>
+                                <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                                    <span className="text-sm font-medium text-slate-700">Success Rate</span>
+                                    <span className="text-2xl font-bold text-green-600">
+                                        {stats.total > 0 ? ((stats.completed / stats.total) * 100).toFixed(1) : 0}%
+                                    </span>
+                                </div>
+                                <div className="flex justify-between items-center p-3 bg-amber-50 rounded-lg">
+                                    <span className="text-sm font-medium text-slate-700">Active Requests</span>
+                                    <span className="text-2xl font-bold text-amber-600">
+                                        {stats.pending + stats.uploaded + stats.processing}
+                                    </span>
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+
                 {/* Filters */}
                 <Card className="mb-6">
                     <CardContent className="pt-6">
-                        <div className="flex flex-col md:flex-row gap-4">
-                            <div className="flex-1">
-                                <div className="relative">
-                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                                    <Input
-                                        placeholder="Search by name or email..."
-                                        value={searchTerm}
-                                        onChange={(e) => setSearchTerm(e.target.value)}
-                                        className="pl-10"
-                                    />
+                        <div className="flex flex-col gap-4">
+                            <div className="flex flex-col md:flex-row gap-4">
+                                <div className="flex-1">
+                                    <div className="relative">
+                                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                                        <Input
+                                            placeholder="Search by name or email..."
+                                            value={searchTerm}
+                                            onChange={(e) => setSearchTerm(e.target.value)}
+                                            className="pl-10"
+                                        />
+                                    </div>
                                 </div>
+                                <Tabs value={statusFilter} onValueChange={setStatusFilter}>
+                                    <TabsList>
+                                        <TabsTrigger value="all">All</TabsTrigger>
+                                        <TabsTrigger value="payment_pending">Pending</TabsTrigger>
+                                        <TabsTrigger value="payment_uploaded">Uploaded</TabsTrigger>
+                                        <TabsTrigger value="processing">Processing</TabsTrigger>
+                                        <TabsTrigger value="completed">Completed</TabsTrigger>
+                                    </TabsList>
+                                </Tabs>
                             </div>
-                            <Tabs value={statusFilter} onValueChange={setStatusFilter}>
-                                <TabsList>
-                                    <TabsTrigger value="all">All</TabsTrigger>
-                                    <TabsTrigger value="payment_pending">Pending</TabsTrigger>
-                                    <TabsTrigger value="payment_uploaded">Uploaded</TabsTrigger>
-                                    <TabsTrigger value="processing">Processing</TabsTrigger>
-                                    <TabsTrigger value="completed">Completed</TabsTrigger>
-                                </TabsList>
-                            </Tabs>
+                            <div className="flex flex-col md:flex-row gap-4 items-start md:items-center">
+                                <Tabs value={visaTypeFilter} onValueChange={setVisaTypeFilter} className="flex-1">
+                                    <TabsList>
+                                        <TabsTrigger value="all">All Visa Types</TabsTrigger>
+                                        <TabsTrigger value="student">Student</TabsTrigger>
+                                        <TabsTrigger value="student_dependent">Student + Dependent</TabsTrigger>
+                                        <TabsTrigger value="work">Work</TabsTrigger>
+                                    </TabsList>
+                                </Tabs>
+                                {selectedRequests.length > 0 && (
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-sm text-slate-600">{selectedRequests.length} selected</span>
+                                        <Button
+                                            size="sm"
+                                            onClick={() => setShowBulkUpdate(true)}
+                                            className="bg-purple-600 hover:bg-purple-700"
+                                        >
+                                            Bulk Update
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() => setSelectedRequests([])}
+                                        >
+                                            Clear
+                                        </Button>
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     </CardContent>
                 </Card>
@@ -332,11 +530,30 @@ export default function AdminDashboard() {
                             <div className="space-y-3">
                                 {filteredRequests.map((request) => {
                                     const statusStyle = statusConfig[request.status];
+                                    const isSelected = selectedRequests.includes(request.id);
                                     return (
                                         <div
                                             key={request.id}
-                                            className="flex items-center justify-between p-4 border-2 border-slate-200 rounded-lg hover:border-blue-300 hover:bg-blue-50/50 transition-all"
+                                            className={`flex items-center gap-3 p-4 border-2 rounded-lg hover:border-blue-300 hover:bg-blue-50/50 transition-all ${
+                                                isSelected ? 'border-blue-400 bg-blue-50' : 'border-slate-200'
+                                            }`}
                                         >
+                                            <button
+                                                onClick={() => {
+                                                    setSelectedRequests(prev =>
+                                                        prev.includes(request.id)
+                                                            ? prev.filter(id => id !== request.id)
+                                                            : [...prev, request.id]
+                                                    );
+                                                }}
+                                                className="flex-shrink-0"
+                                            >
+                                                {isSelected ? (
+                                                    <CheckSquare className="w-5 h-5 text-blue-600" />
+                                                ) : (
+                                                    <Square className="w-5 h-5 text-slate-400" />
+                                                )}
+                                            </button>
                                             <div className="flex-1">
                                                 <div className="flex items-center gap-3 mb-2">
                                                     <h4 className="font-semibold text-slate-800">
@@ -349,7 +566,7 @@ export default function AdminDashboard() {
                                                 <div className="flex gap-6 text-sm text-slate-600">
                                                     <span>{request.client_email}</span>
                                                     <span>{request.client_phone}</span>
-                                                    <span className="capitalize">{request.visa_type} visa</span>
+                                                    <span className="capitalize">{request.visa_type?.replace('_', ' + ')} visa</span>
                                                 </div>
                                             </div>
                                             <div className="flex items-center gap-6">
@@ -398,6 +615,14 @@ export default function AdminDashboard() {
                     isUpdating={updateRequestMutation.isPending}
                 />
             )}
+
+            <BulkUpdateModal
+                count={selectedRequests.length}
+                isOpen={showBulkUpdate}
+                onClose={() => setShowBulkUpdate(false)}
+                onUpdate={(data) => bulkUpdateMutation.mutate(data)}
+                isUpdating={bulkUpdateMutation.isPending}
+            />
         </div>
     );
 }
