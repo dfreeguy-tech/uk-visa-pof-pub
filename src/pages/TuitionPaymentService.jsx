@@ -264,7 +264,7 @@ export default function TuitionPaymentService() {
 
                                         <div className="space-y-2">
                                             <Label htmlFor="tuition_amount">
-                                                Tuition Fee Amount ({formData.country === 'united_kingdom' ? 'GBP £' : 'CAD $'}) *
+                                                Tuition Deposit Amount ({formData.country === 'united_kingdom' ? 'GBP £' : 'CAD $'}) *
                                             </Label>
                                             <Input
                                                 id="tuition_amount"
@@ -278,7 +278,7 @@ export default function TuitionPaymentService() {
                                                         setFormData({ ...formData, tuition_amount_cad: e.target.value });
                                                     }
                                                 }}
-                                                placeholder="Enter tuition fee amount"
+                                                placeholder={`Enter the amount of deposit you want to pay in ${formData.country === 'united_kingdom' ? 'GBP' : 'CAD'}`}
                                                 required
                                             />
                                             {exchangeRate > 0 && (formData.tuition_amount_gbp || formData.tuition_amount_cad) && (

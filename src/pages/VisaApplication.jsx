@@ -131,7 +131,7 @@ export default function VisaApplication() {
                 }
                 return true;
             case 6:
-                return formData.passport_url && formData.bank_statement_url;
+                return formData.passport_url;
             default:
                 return true;
         }
@@ -434,11 +434,10 @@ export default function VisaApplication() {
                                 />
 
                                 <DocumentUploader
-                                    label="Bank Statement"
+                                    label="Bank Statement (Optional)"
                                     description="Recent bank statement (last 6 months)"
                                     value={formData.bank_statement_url}
                                     onChange={(url) => setFormData({ ...formData, bank_statement_url: url })}
-                                    required
                                 />
 
                                 {formData.visa_purpose === 'work' && (
