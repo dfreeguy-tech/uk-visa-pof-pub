@@ -55,7 +55,7 @@ export default function Home() {
             <img 
               src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/69567f14bfe524d24795c459/14e6b830a_EasyRouteTravelsLogo-Copy.jpg"
               alt="Easy Route Travels"
-              className="h-20 w-auto mx-auto mb-6 brightness-0 invert"
+              className="h-20 w-auto mx-auto mb-6 brightness-0 invert object-contain"
             />
             <h1 className="text-4xl lg:text-6xl font-bold mb-6 leading-tight">
               Easy Route Travels
